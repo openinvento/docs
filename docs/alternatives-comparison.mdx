@@ -1,95 +1,151 @@
 ---
-sidebar_position: 5
+sidebar_position: 6
+title: OpenInvento vs other alternatives
+description: An honest comparison of self-hosted inventory tools, and what changes when you move from Homebox to OpenInvento.
 ---
 
-# Comparison of OpenInvento with other tools
+# OpenInvento vs Homebox, InvenTree, Snipe-IT and Grocy
 
+## Where Homebox stops
 
-Choosing an inventory manager is not just about counting features.
-It is about finding a tool that fits the way you organize your belongings,
-equipment, and shared spaces.
+Homebox stores everything as one kind of record: a name, a location, a quantity, some tags and a description. That flat model is why the tool is easy to learn, and it is also the ceiling.
 
-OpenInvento is a self-hosted inventory manager built around flexible
-categories, custom fields, hierarchical locations, and shared inventories.
-Homebox focuses on household inventory, while InvenTree specializes in
-parts, stock control, and manufacturing workflows.
+The symptoms are easy to recognise:
 
-## Why OpenInvento?
+- Every item type gets the same form. Homebox custom fields are text only; its own documentation still lists integer, boolean and timestamp fields as future work.
+- Templates pre-fill default values, but they do not define a schema. Nothing stops a field from being empty or containing "12 Stück" in a text box.
+- Quantity is a number you maintain by hand. There is no minimum and no warning when stock gets low.
+- Nothing records that a drill is at a neighbour's house, or since when.
+- Reminders exist only for maintenance schedules, not for warranty end, calibration, inspection or expiry.
+- There is no read-only page for an item that you can show to somebody without an account.
 
-### Build an inventory that fits your needs
+None of this makes Homebox a bad tool. It makes it a box labeller with a database behind it. OpenInvento is the database, with a labeller on top.
 
-Not every inventory contains the same kind of information.
+## What OpenInvento adds
 
-With OpenInvento, you can define custom fields for individual categories.
-This lets you adapt your inventory to different kinds of items instead
-of treating everything as the same generic object.
+### Fields that match the things you own
 
-### Organize items around real-world locations
+Categories in OpenInvento carry their own fields, and each field has a type: text, number, boolean, date, barcode or a fixed list of choices. A camera can require a mount, a sensor size and a purchase date. A cable can require a connector and a length in metres. A plant can have a watering interval and a last-repotting date.
 
-Use hierarchical locations to reflect how your belongings are actually
-stored — from larger areas down to individual storage locations.
+The field definitions live on the category, so every new entry of that category shows the same form. Fields can also be global when several categories share them. Values stay typed, which means you can sort by them, filter by them and attach reminders to them.
 
-Combined with separate and shared inventories, this gives you a flexible
-way to organize personal belongings, shared equipment, and different
-collections.
+→ [Core concepts](./openinvento/concepts)
 
-### Find physical items without unnecessary friction
+### Stock that tells you when to reorder
 
-Generate QR codes and scan QR codes or barcodes to look up items.
-OpenInvento also supports external barcode scanners, making it useful
-for workflows where items are labeled and scanned rather than searched
-for manually.
+Every entry has a quantity and an optional minimum quantity. When an entry falls to or below its minimum, OpenInvento raises a notification for the people who need to know. The check runs daily, so a part that quietly disappears from the shelf shows up as a task instead of a surprise during a repair.
 
-### Keep your inventory under your control
+This is the difference between recording a number and managing stock. Homebox records the number.
 
-Run OpenInvento on your own infrastructure. Export your inventory to CSV,
-use the REST API for integrations, and create backups of your data.
+→ [Scheduled notifications](./openinvento/scheduled-notifications)
 
+### Loans with a name and a due date
 
-## Comparing to other tools
+The loans module records who borrowed an entry, how many, when it went out and when it is due back. Returning it closes the loan and the entry is free again. The loans overview shows what is currently out, so "where is the label printer?" has an answer that is not a group chat search.
 
+Nothing in Homebox tracks borrowing. People work around it with tags and description text, which is exactly where information goes to die.
 
-<div className="comparisonTable">
+→ [Modules](./openinvento/modules)
 
-| Feature | OpenInvento | Homebox | InvenTree |
-| --- | --- | --- | --- |
-| Self-hosting | &#x2705; | &#x2705; | &#x2705; |
-| Docker deployment | &#x2705; | &#x2705; | &#x2705; |
-| Goal | Providing a simple to use tools for different use cases | Focus on (more complex) household inventory management | Focused on parts, stock and manufacturing |
-| User Interface | Modern, minimalistic and functional | May be more unintuitive and complex (user experience may vary!) | Modern but focussed on specific use cases |
-| General-purpose item inventory | &#x2705; | Yes; home-user focus | Partial; parts and stock focus |
-| Category-based custom fields | &#x2705; | Custom fields and templates | Flexible part/category structuree |
-| Hierarchical locations | &#x2705; | &#x2705; | &#x2705; |
-| Separate inventories / workspaces | Separate and shared inventories | Multiple inventories / collections | Multi-user stock system |
-| User management | &#x2705; | &#x2705; | &#x2705; |
-| QR code generation | &#x2705; | &#x2705; | Label and barcode workflows |
-| QR / barcode scanning | &#x2705; | QR code lookup; product barcode scanning to fill in item details | Barcode scanning supported |
-| Support for external barcode scanners | &#x2705; | No | &#x2705; |
-| Item images | &#x2705; | &#x2705; | &#x2705; |
-| File attachments | &#x2705; | &#x2705; | Document and attachment capabilities vary by object/workflow |
-| Item search | &#x2705; | &#x2705; | Search and structured filtering across parts and stock |
-| CSV export | &#x2705; | &#x2705; | Export/reporting options available; exact CSV coverage depends on data type |
-| REST API | &#x2705; | &#x2705; | &#x2705; |
-| Downloadable backups | &#x2705; | &#x2705; | ? |
-| Item lending / checkout tracking | &#x2705; | Not supported (?) | - |
-| Primary use case | Flexible self-hosted inventory | Personal and household inventory | Parts, stock, and light manufacturing |
+### Reminders that follow your dates
 
-</div>
+Any date field can be marked as reminder-enabled. OpenInvento then notifies the responsible people on the day the date arrives: warranty end, next calibration, safety inspection, expiry, insurance renewal, the next service on a machine. The reminder is attached to the field, not to a separate maintenance record, so the date and the reminder cannot drift apart.
 
+Homebox only notifies for its maintenance schedules. If the date that matters to you is not a maintenance event, you are on your own.
 
+→ [Scheduled notifications](./openinvento/scheduled-notifications)
 
-## Summary
+### A public page for every entry
 
-OpenInvento stands out with category-specific custom fields,
-hierarchical locations, separate and shared inventories, QR/barcode
-support, and a self-hosted approach. Together, these features make it a
-flexible choice for organizing many kinds of personal or shared inventory.
+An entry can be published with one switch. The public page shows its name, photo, description and, if you want, a contact form. No account, no login, no access to the rest of your inventory. Printed QR labels point at that page.
 
-Homebox is the closest household-inventory comparison, while InvenTree
-is the stronger fit for parts and stock management.
+This is the lost-and-found feature that shared spaces actually need. A box left in a seminar room, a drill borrowed by a visitor, a jacket in the workshop: whoever finds it scans the label, sees what it is and sends a message that arrives as a notification in your instance. The form is rate limited and separate from your user accounts.
 
-------------------------------------------------------------------------
+→ [Barcodes and labels](./openinvento/barcodes-and-labels)
 
-*This comparison is informational, not a guarantee that every feature
-behaves identically across versions or deployment configurations.*
-*It is just an overview to help getting a overview of the differences to alternative tools.
+### Team access through your identity provider
+
+OpenInvento supports OIDC single sign-on. With group sync enabled, the groups claim from your provider is mapped to inventories, so a new member of the "workshop" group gets access to the workshop inventory on first login and loses it when the group membership goes away. Accounts are provisioned from the claim set, not created by hand.
+
+Homebox also supports OIDC. It does not map provider groups to collections, so membership is still managed inside Homebox.
+
+→ [Single sign-on](./setup-installation/single-sign-on) and [Group mapping](./setup-installation/single-sign-on-groups)
+
+## Everything else in the box
+
+- **Barcode import from real product data.** Scan an EAN, UPC, ISBN or PZN and OpenInvento fills in name, description, manufacturer and photo from product databases. Check digits are validated, and one scan can match entries across several inventories.
+- **Vision AI capture.** Photograph a shelf and let a vision model propose entries. Works with hosted models or a local Ollama instance.
+- **PDF label sheets.** Generate ready-to-print sheets for standard label formats, with the QR code already pointing at the right entry.
+- **Drag and drop with touch support.** Move entries between locations on a desktop or on a tablet in the workshop.
+- **REST API with API keys.** Everything the UI does is available to scripts and integrations.
+- **Prometheus metrics.** Scrape `/metrics` and watch your instance like the rest of your infrastructure.
+- **Modules.** Loans and the public page are modules. The module system is how features stay optional and how third parties can add their own.
+- **Installable web app.** The frontend is a PWA, so it lands on a phone home screen without an app store.
+- **German, English, Spanish and French** in the interface.
+
+## Side by side
+
+Checked against each project's documentation in December 2026. Links to the sources are below the table.
+
+| | OpenInvento | Homebox | InvenTree | Snipe-IT | Grocy |
+| --- | --- | --- | --- | --- | --- |
+| Data model | Flexible entries model | One flat item record | Parts, stock items, categories | Assets, models, consumables | Products and stock |
+| Typed fields per category | Yes, six field types | Text only | Yes, part parameters | Yes, per asset model | Yes, user fields |
+| Nested locations | Yes | Yes | Yes | Yes | Yes |
+| Quantity tracking | Yes, per entry | Quantity field | Yes, detailed | Assets are single units | Yes |
+| Low stock warning | Yes, in-app | No, quantity only | Yes | Consumables only | Yes |
+| Lending with due date | Yes | No | No | Yes, check-in and check-out | No |
+| Reminders on dates | Any date field | Maintenance only | Limited | Warranty and licence alerts | Expiry dates |
+| Public page and contact form | Yes, per entry | No | No | No | No |
+| Add by barcode | EAN, UPC, ISBN, PZN | EAN lookup | Yes | Yes | EAN via Open Food Facts |
+| Label printing | PDF sheets | Template designer | Yes | QR labels | Grocycode labels |
+| SSO | OIDC with group mapping | OIDC | OIDC and SAML | SAML, LDAP | No |
+| REST API | Yes, API keys | Yes | Yes | Yes | Yes |
+| Plugin or module system | Yes | No | Yes | No | Limited |
+| Prometheus metrics | Yes | No | No | No | No |
+
+Sources: [Homebox docs](https://homebox.software/en/), [InvenTree docs](https://docs.inventree.org/en/stable/), [Snipe-IT features](https://snipeitapp.com/product), [Grocy](https://grocy.info/).
+
+## Moving from Homebox
+
+There is no one-click button, and anybody who tells you otherwise has not tried it. The move is still straightforward because Homebox exports everything you need.
+
+1. **Export your data.** Use the CSV export in Homebox and keep the JSON export as a backup. Download the attachments directory from your Homebox data volume.
+2. **Move the structure first.** Homebox locations become OpenInvento locations, keeping the nesting. Create your categories and decide which custom fields become typed category fields.
+3. **Import the items.** Create the articles, then the entries with location and quantity. For anything beyond a few dozen records, use the API rather than the UI.
+4. **Reprint labels.** The old QR codes point at Homebox URLs. Print new sheets from OpenInvento and put them over the old ones.
+5. **Invite people last.** Set up OIDC group mapping or local accounts after the data is in place, so nobody works in a half-migrated instance.
+
+What maps cleanly:
+
+| Homebox | OpenInvento |
+| --- | --- |
+| Location tree | Locations, same nesting |
+| Item | Article plus one entry per location |
+| Quantity | Entry quantity and minimum quantity |
+| Custom fields | Category fields, now typed |
+| Tags | Tags |
+| Attachments | Attachments |
+| Users and collections | Inventory members, or OIDC group mapping |
+
+What needs a decision: text custom fields that mix units ("2 kg", "3 boxes") have to become number fields with the unit in the label. Maintenance schedules in Homebox have no direct equivalent, so convert them into date fields with reminders, which is the more useful model anyway.
+
+## Try it before you commit
+
+The whole stack runs from one image. A test instance takes about two minutes and does not touch your Homebox data:
+
+```bash
+docker run -d --name openinvento -p 8080:80 \
+  -v openinvento-data:/data \
+  -e DATA_DIRECTORY=/data \
+  -e APP_URL=http://localhost:8080 \
+  -e SECRET_KEY=change-me-to-a-long-random-string \
+  -e CREATE_INIT_ADMIN=true \
+  -e INIT_ADMIN_USERNAME=admin \
+  -e INIT_ADMIN_PASSWORD='choose-a-password' \
+  ghcr.io/openinvento/openinvento:latest
+```
+
+Then open `http://localhost:8080`. Full instructions, including Compose and backups, are in [Docker installation](./setup-installation/docker).
+
+If something in this comparison is wrong or out of date, open an issue in the [docs repository](https://github.com/openinvento/docs/issues). We would rather fix the page than win an argument.
