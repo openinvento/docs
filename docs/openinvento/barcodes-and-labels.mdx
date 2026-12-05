@@ -73,7 +73,7 @@ https://inventory.example.com/i/{inventory identifier}/{identifier}
 ```
 
 - **Smaller codes:** if both identifiers only use uppercase letters and digits, the whole link is written in uppercase, like `HTTPS://INVENTORY.EXAMPLE.COM/I/K7M2Q/7GQ2MX4`. QR codes store uppercase text much more compactly, so the code gets smaller or more robust. Entries with older mixed-case identifiers get the same link in lowercase.
-- **Opening a link:** OpenInvento asks for a login first if needed, then opens the entry and switches to its inventory. A code that doesn't exist, or belongs to an inventory you're not a member of, shows "Code not found".
+- **Opening a link:** OpenInvento asks for a login first if needed, then opens the entry and switches to its inventory. A code that doesn't exist, or belongs to an inventory you're not a member of, shows "Code not found". With the [Public page module](./modules#public-page-module-publicpage), people who aren't signed in see the entry's public page instead of the login, if its owner turned it on.
 - **Only an identifier:** without `APP_URL`, the QR code holds just the identifier, as Code128 barcodes always do. Identifiers `.` and `..` also stay without a link, because such a link can't reach the entry.
 - **Turning links off:** administrators can switch this off under **Settings** &rarr; **Admin settings (instance)** &rarr; **URLs in QR codes**. QR codes then hold only the identifier.
 - **Before printing:** while links are on, the label options show which address the QR codes point to.
