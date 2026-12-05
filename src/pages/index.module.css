@@ -1,4 +1,11 @@
 .page { --ink: #19212a; --muted: #64707c; --line: #dce2e8; --blue: #2563eb; background: #f8fafc; color: var(--ink); min-height: calc(100vh - 60px); padding: 4.5rem 0 6rem; }
+:global([data-theme='dark']) .page {
+  --ink: #edf2f7;
+  --muted: #a7b1bd;
+  --line: #303a48;
+  --blue: #86a7ff;
+  background: #111827;
+}
 .hero { border-bottom: 1px solid var(--line); padding: 1rem 0 3.5rem; }
 .overline { color: var(--blue); font-family: var(--ifm-font-family-monospace); font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
 .headlineRow { align-items: center; display: flex; gap: 2rem; justify-content: space-between; margin-top: 1.25rem; }
@@ -12,11 +19,26 @@
 .sectionHeader h2 { font-size: 1.35rem; letter-spacing: -.02em; margin: 0; }
 .sectionHeader > a { align-items: center; color: var(--blue); display: flex; font-size: .82rem; font-weight: 700; gap: .35rem; text-decoration: none; }
 .sectionLabel { color: #9aa5b1; font-family: var(--ifm-font-family-monospace); font-size: .68rem; }
+:global([data-theme='dark']) .sectionLabel,
+:global([data-theme='dark']) .routeArrow {
+  color: #7f8a99;
+}
 .routeGrid { display: grid; gap: 1rem; grid-template-columns: repeat(3, 1fr); }
 .routeCard, .compactCard { align-items: center; background: #fff; border: 1px solid var(--line); color: var(--ink); display: flex; gap: 1rem; text-decoration: none; transition: border-color .2s, box-shadow .2s, transform .2s; }
+:global([data-theme='dark']) .routeCard,
+:global([data-theme='dark']) .compactCard {
+  background: #1b2431;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 8%);
+}
 .routeCard { min-height: 145px; padding: 1.25rem; }
 .routeCard:hover, .compactCard:hover { border-color: #9bb9f8; box-shadow: 0 10px 24px rgb(34 51 68 / 8%); color: var(--ink); transform: translateY(-2px); }
+:global([data-theme='dark']) .routeCard:hover,
+:global([data-theme='dark']) .compactCard:hover {
+  border-color: #6686cf;
+  box-shadow: 0 12px 28px rgb(0 0 0 / 24%);
+}
 .routeIcon { align-items: center; background: #edf3ff; color: var(--blue); display: flex; flex: 0 0 auto; height: 42px; justify-content: center; width: 42px; }
+:global([data-theme='dark']) .routeIcon { background: #263650; color: #a9bcff; }
 .routeText { display: flex; flex: 1; flex-direction: column; gap: .35rem; }
 .routeText strong { font-size: 1rem; }
 .routeText span { color: var(--muted); font-size: .84rem; line-height: 1.45; }
@@ -24,6 +46,7 @@
 .compactGrid { display: grid; gap: .75rem 1rem; grid-template-columns: repeat(2, 1fr); }
 .compactCard { min-height: 82px; padding: .95rem 1.1rem; }
 .compactCard .routeIcon { background: #f1f5f9; color: #5c6b7b; height: 34px; width: 34px; }
+:global([data-theme='dark']) .compactCard .routeIcon { background: #242f3d; color: #b4bfcd; }
 .compactCard .routeText { gap: .15rem; }
 .compactCard .routeText strong { font-size: .9rem; }
 .compactCard .routeText span { font-size: .78rem; }
