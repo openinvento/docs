@@ -4,7 +4,7 @@ sidebar_position: 12
 
 # Importing from HomeBox
 
-OpenInvento can import a complete inventory from [HomeBox](https://github.com/sysadminsmedia/homebox): locations, items, their custom fields and attachments. The import reads everything through the HomeBox API, so you don't need to export a file first.
+OpenInvento can import a complete inventory from [HomeBox](https://github.com/sysadminsmedia/homebox): locations, items, their custom fields, tags and attachments. The import reads everything through the HomeBox API, so you don't need to export a file first.
 
 The import needs **HomeBox v0.26 or newer**, which introduced the entity API it uses.
 
@@ -84,6 +84,15 @@ HomeBox custom fields become inventory-wide fields (not bound to a category). Th
 
 A field with the same name is created only once and shared by all entries. If two HomeBox fields have the same name but different types, the second one gets its own field named after its type, for example **Size (number)**. Empty values are skipped. Imported date fields don't send [notifications](./scheduled-notifications).
 
+### Tags
+
+Every HomeBox tag of an entry becomes an OpenInvento tag with the same name, on articles as well as on areas and boxes.
+
+- A tag is created once per inventory and shared by all entries that have it.
+- If the inventory already has a tag with the same name, in any upper or lower case, that tag is used and keeps its color.
+- New tags take the HomeBox color. If it isn't a valid hex color, the default gray is used.
+- HomeBox tags can be nested, OpenInvento tags are flat. Each tag keeps its own name only, without its parent.
+
 ### Attachments
 
 Attachments are imported for articles:
@@ -94,7 +103,6 @@ Attachments are imported for articles:
 
 ## What is not imported
 
-- Tags
 - Purchase price, the shop it was bought from and the total value
 - Warranty details
 - Insured, archived and sold information
