@@ -88,12 +88,15 @@ OpenInvento allows you to export ready-to-print PDF label sheets tailored for st
    - **Error Correction** (QR codes only, under **Advanced**):
      - `Medium` (recommended): still readable when part of the code is scratched or dirty.
      - `Low`: a smaller code, but less tolerant of damage.
+   - **Print the entry's name**: checked by default. Uncheck it for labels with the code only.
 4. Click **Generate PDF** to download the label sheet.
+
+Before a sheet with names is created, OpenInvento checks whether the label font can draw every name. If it can't, a warning lists those entries with the characters that are missing, for example Chinese, Japanese or Korean characters, or emoji. **Continue** creates the sheet anyway: those entries get their code without the name. **Cancel** creates nothing, so you can rename the entries first.
 
 ### Printed Label
 
 Each printed cell includes:
-1. **Item Title**: Bold item name (up to 32 characters).
+1. **Name**: the entry's name in the label font, the same fixed-width font as on [tape labels](#tape-labels-for-label-printers). A name that doesn't fit the width of the cell is shortened and ends in `…`. Latin, Greek and Cyrillic letters print, including accents and letters like `ł`, `ř` or `ğ`.
 2. **Code**: Centered high-resolution vector QR code or Code128 barcode.
 3. **Reference Footer**: Object type and the printed code: the grouped label code (e.g., `article: G65J-JKSJ`) or the identifier (e.g., `box: K4B1L9V`).
 
@@ -135,7 +138,7 @@ Label printers like the Brother P-touch series print one label at a time on tape
 2. Under **Output**, choose **Label for label printers (PNG)**.
 3. Under **Content**, keep the [label code](#label-codes) or choose the identifier, as for PDF labels. The [grouping](#grouping) of a label code can be changed for this print under **Advanced**.
 4. Choose the **Tape** in your printer, then a layout. Each layout shows a preview of the first selected entry, with the label's length and its error correction. An entry without a label code is previewed with a sample code; its label code is created when you download the label.
-5. To print the entry's name too, check **Print the entry's name**.
+5. To print the entry's name too, check **Print the entry's name**. Unlike on PDF sheets, it is unchecked by default.
 6. Click **Download labels**. One entry gives a PNG file, several entries give a ZIP archive with one PNG per entry, named after its printed code.
 
 Print the image at 100 % on tape of the chosen width, for example with the printer's own software. The image has the printer's resolution; scaling it would make the QR code harder to read.
@@ -170,6 +173,7 @@ With **Print the entry's name**, the name follows the code, so you can recognize
 - **One or two lines:** the name is wrapped so the label stays as short as possible, `Kitchen cables` becomes `Kitchen` above `cables`.
 - **Long names** are cut off after two lines of about 60 mm and end in `…`.
 - **The same size on every label** of a tape, with or without accents like `Ä`.
+- **Characters the font can't draw**, like Chinese, Japanese or Korean characters, or emoji: OpenInvento names them and creates no label. Rename the entry, or print the label without its name.
 
 ### Error Correction
 

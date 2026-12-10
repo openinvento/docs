@@ -370,12 +370,25 @@ POST /api/codes/pdf/
   "code_type": "qr",
   "size": "a4",
   "layout": "vertical",
-  "content": "label_code"
+  "content": "label_code",
+  "name": true
 }
 ```
 *Returns `application/pdf` binary data.* This endpoint accepts API keys from v1.5.0. In v1.4.1 and earlier, it needs a logged-in session.
 
 `content` is `label_code` (default) or `identifier`. With `label_code`, entries that don't have a [label code](./barcodes-and-labels#label-codes) yet get one. `grouping` (optional: `4-4`, `2-2-2-2` or `none`) sets how label codes are printed in this PDF; without it, each entry's inventory default applies. Entries also show their label code as `label_code` (`null` until the first print with one).
+
+`name` (optional) prints the entry's name above the code, `true` by default; `false` prints none. A name with characters the label font can't draw is left out of its label, and the PDF is still created. To find those entries before printing, send `"check_only": true` with the same request. It creates neither a PDF nor label codes and returns:
+
+```json
+{
+  "unprintable": [
+    { "uuid": "e1f2a3b4-c5d6-7e8f-9a0b-1c2d3e4f5a6b", "name": "工具箱", "characters": "工具箱" }
+  ]
+}
+```
+
+A value for `name` or `check_only` that isn't `true` or `false` returns HTTP 400 with `"code": "invalid_parameter"`.
 
 :::note
 Before label codes, the PDF always contained the identifier. Send `"content": "identifier"` to keep that.
@@ -419,11 +432,13 @@ POST /api/codes/label/
 - `uuids` (required): the entries to label, at most `max_labels` from the options (200).
 - `media` (optional): a tape ID from the options, `tze-36-360` by default.
 - `layout` (optional): one of the tape's layouts, its first one by default.
-- `name` (optional): `true` prints the entry's name after the code, `false` by default.
+- `name` (optional): `true` prints the entry's name after the code, `false` by default. A name with characters the label font can't draw returns HTTP 400 with `"code": "label_name_unprintable"` and those characters in `characters`.
 - `content` and `grouping` (optional): as for the PDF above. By default the label holds the entry's label code, which is created on the first print.
 - `preview` (optional): `true` renders without creating a label code. An entry that has none yet gets a sample code of the same length, so the preview has the real size. `false` by default.
 
 *Returns `image/png` for one entry, with the QR code's error correction level in the `X-Label-Error-Correction` header, or `application/zip` with one PNG per entry, named after its printed code.*
+
+A value for `name` or `preview` that isn't `true` or `false` returns HTTP 400 with `"code": "invalid_parameter"`. An identifier with a line break can't be printed on a tape label and returns HTTP 400.
 
 ---
 
