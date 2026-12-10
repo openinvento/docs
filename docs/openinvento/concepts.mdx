@@ -96,3 +96,12 @@ When a new inventory is created, OpenInvento automatically provisions a set of s
 You can create, modify, or delete categories and custom fields at any time in **Inventory Settings** &rarr; **Categories**.
 
 Product barcodes such as EAN, ISBN or PZN aren't category fields: every article has its own list of them, which scanning searches. See [Product Barcodes](./barcodes-and-labels#product-barcodes).
+
+### Identifier Prefixes
+
+A category can have an optional **identifier prefix** of up to 4 characters, set in **Inventory Settings** &rarr; **Categories** when you create or edit the category. New entries in that category get identifiers that start with it: with the prefix `WZ`, a new drill gets an identifier like `WZ3F7K2QX` instead of `3F7K2QX`.
+
+- The prefix uses the same characters as identifiers: digits and uppercase letters without `I`, `L`, `O` and `U`. Lowercase letters are stored in uppercase.
+- Only new identifiers get the prefix. Changing or removing a category's prefix doesn't change existing identifiers, and an entry keeps its identifier when it moves to another category, because the identifier may already be printed on a label.
+- Identifiers you set yourself, and asset IDs taken over by an import, stay as they are.
+- Several categories may use the same prefix. Identifiers stay unique within the inventory either way; the dialog only points out when another category already uses the prefix.
