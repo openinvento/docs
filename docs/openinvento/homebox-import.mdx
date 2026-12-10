@@ -1,0 +1,107 @@
+---
+sidebar_position: 12
+---
+
+# Importing from HomeBox
+
+OpenInvento can import a complete inventory from [HomeBox](https://github.com/sysadminsmedia/homebox): locations, items, their custom fields and attachments. The import reads everything through the HomeBox API, so you don't need to export a file first.
+
+The import needs **HomeBox v0.26 or newer**, which introduced the entity API it uses.
+
+## Before you start
+
+1. In HomeBox, open your **profile** and create an API key under **API Keys**. HomeBox shows the key only once, so copy it right away. The import only needs the key once, so you can give it a short expiration date or revoke it afterwards.
+2. In OpenInvento, create or open the inventory the HomeBox data should go to. The import adds entries to this inventory, so an empty inventory gives the clearest result.
+
+## Running the import
+
+1. Open **Inventory Settings** > **Manage inventory data**.
+2. Under **Import inventory data**, choose **HomeBox** as the import source.
+3. Enter the **HomeBox URL**, e.g. `https://homebox.example.com`. OpenInvento adds `/api` itself if the URL doesn't end with it.
+4. Paste the **HomeBox API token** and select **Import**, then confirm.
+
+The import runs in one go. When it's done, the page shows how many entries were imported. The token is not stored; the fields are cleared after the import.
+
+If anything goes wrong, nothing is imported and the page shows the reason, for example:
+
+- **HomeBox rejected the API token.** The key is wrong, revoked or expired.
+- **HomeBox v0.26 or newer is required.** The HomeBox instance is too old, or the URL doesn't point to HomeBox.
+- **Could not import "…"**: one entry couldn't be saved; the message names it.
+
+The OpenInvento server connects to HomeBox, not your browser. So the HomeBox URL must be reachable from the server, for example from inside its Docker network.
+
+You can also start the import through the [API](./externalAPI) with an API key: `POST /api/inventories/<inventory uuid>/import/` with the body `{"source": "homebox", "credentials": {"base_url": "…", "token": "…"}}`.
+
+## How HomeBox data is mapped
+
+### Locations and items
+
+HomeBox nests locations and items freely. OpenInvento has [fixed rules](./concepts) for which entry type may be placed where, so the import picks the type by position in the tree:
+
+| In HomeBox | In OpenInvento |
+| --- | --- |
+| Location at the top level | Area |
+| Location inside another location | Box (boxes can be nested to any depth) |
+| Item | Article |
+| Location or item inside an item | Article |
+
+The hierarchy is kept: every entry gets the same parent it had in HomeBox.
+
+### Entry details
+
+| HomeBox | OpenInvento |
+| --- | --- |
+| Name | Name (up to 255 characters) |
+| Description | Description (up to 750 characters) |
+| Quantity | Quantity, for articles only. HomeBox allows decimals, OpenInvento counts whole pieces, so the value is rounded down (at least 1). |
+| Asset ID, e.g. `000-042` | Identifier, so it appears on the [labels](./barcodes-and-labels). If no asset ID is set, OpenInvento generates an identifier. If the asset ID is already used in the inventory, for example after a second import, the entry gets a generated identifier and the asset ID is kept in a field called **HomeBox asset ID**. |
+
+### Built-in properties
+
+These HomeBox properties become regular inventory-wide fields, so they can be seen and edited like any other field:
+
+| HomeBox | OpenInvento field | Type |
+| --- | --- | --- |
+| Manufacturer | `manufacturer` | Text |
+| Model number | `model_number` | Text |
+| Serial number | `serial_number` | Barcode |
+| Purchase date | `purchase_date` | Date (the inventory's default purchase date field) |
+
+Empty values are skipped, so an entry only gets the fields that are set in HomeBox.
+
+### Custom fields
+
+HomeBox custom fields become inventory-wide fields (not bound to a category). The field type is taken over:
+
+| HomeBox field type | OpenInvento field type |
+| --- | --- |
+| Text | Text |
+| Number | Number |
+| Boolean | Boolean |
+| Time / date | Date |
+| Barcode | Barcode |
+| Any other type | Text |
+
+A field with the same name is created only once and shared by all entries. If two HomeBox fields have the same name but different types, the second one gets its own field named after its type, for example **Size (number)**. Empty values are skipped. Imported date fields don't send [notifications](./scheduled-notifications).
+
+### Attachments
+
+Attachments are imported for articles:
+
+- The **primary photo** becomes the article's image, if it is a JPEG or PNG file.
+- Other files are added as attachments if they are images, PDFs, office documents (`doc`, `docx`, `odt`, `rtf`, `xls`, `xlsx`, `ppt`, `pptx`), text or CSV files, or ZIP archives.
+- Files larger than the server's upload limit are skipped.
+
+## What is not imported
+
+- Tags
+- Purchase price, the shop it was bought from and the total value
+- Warranty details
+- Insured, archived and sold information
+- Notes and maintenance entries
+- Attachments of locations
+- HomeBox users and their settings
+
+## Importing again
+
+The import only adds entries. It never changes or deletes existing ones, so importing the same HomeBox data twice creates every entry twice. To start over, delete the imported entries or use a new inventory.
