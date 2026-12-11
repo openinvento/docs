@@ -31,9 +31,19 @@ This endpoint requires **no authentication** and responds with HTTP `200 OK` as 
 
 ---
 
+### Built-in Container Health Check
+
+From the release after v1.7.0, the image has a built-in `HEALTHCHECK`, so Docker and Podman report the container as `healthy` or `unhealthy` without further configuration. It runs every 30 seconds and marks the container unhealthy after three failed checks.
+
+- It makes one request to `http://localhost/api/health` inside the container. The check passes when the application answers over IPv4 or IPv6, so it does not test both address families.
+- It sends the first usable host of `ALLOWED_HOSTS` as the `Host` header if you set that variable. Entries without a host name and wildcards are skipped; `localhost` is used if no usable entry remains.
+- It ignores `HTTP_PROXY` and similar variables, because it only talks to the container itself.
+
+---
+
 ### Docker Healthcheck Example
 
-You can add a healthcheck definition directly into your `docker-compose.yml`:
+With the built-in health check you do not need your own. For older versions, or to change the timing, you can add a healthcheck definition directly into your `docker-compose.yml`:
 
 ```yaml title="docker-compose.yml"
 services:
