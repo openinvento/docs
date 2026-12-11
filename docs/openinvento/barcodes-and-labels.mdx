@@ -78,8 +78,7 @@ https://inventory.example.com/i/{inventory identifier}/{identifier}
 - **Turning links off:** administrators can switch this off under **Settings** &rarr; **Admin settings (instance)** &rarr; **URLs in QR codes**. QR codes then hold only the identifier.
 - **Before printing:** while links are on, the label options show which address the QR codes point to.
 
-:::caution
-Moving your instance
+:::caution[Moving your instance]
 Printed links point to the address they were printed with. If your instance moves to another address, those labels stop opening their entries. To keep labels valid across moves, point QR codes at a short address of your own with [`SCAN_BASE_URL`](../setup-installation/configuration#links-in-qr-codes-scan_base_url), which redirects to your instance.
 :::
 
@@ -125,7 +124,6 @@ Articles can store the barcodes printed on their packaging, so scanning the pack
 
 Serial numbers stay a category field (`serial_number` in **Electronics**), because every device has its own. Scanning doesn't search category fields.
 
-:::note
-Upgrading from v1.5.0 or earlier
+:::note[Upgrading from v1.5.0 or earlier]
 The default fields `barcode` (**Food**), `isbn` (**Books**) and `pzn_barcode` (**Medicine**) are replaced by product barcodes. Their values are moved into the articles' barcodes when you upgrade, and the three fields are removed. A value that doesn't pass the check digit is kept as `Other`.
 :::
