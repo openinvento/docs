@@ -77,7 +77,7 @@ ENABLE_UPDATE_CHECKER=true
 ALLOW_INVENTORY_USER_INVITES=true
 ```
 
-:::tip Generating a Secret Key
+:::tip[Generating a Secret Key]
 You can generate a secure random secret key with OpenSSL:
 ```bash
 openssl rand -hex 32
@@ -139,7 +139,7 @@ docker run -d \
 3. Upon first login, you will be prompted immediately to change your password for security.
 4. Once completed, your default inventory is created and ready for use.
 
-:::info Initial Admin Auto-Creation
+:::info[Initial Admin Auto-Creation]
 The initial administrator account is created only when the database contains no users. If the database already contains users, `CREATE_INIT_ADMIN` is ignored and will not overwrite existing credentials.
 :::
 
