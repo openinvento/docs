@@ -38,6 +38,34 @@ This is a command and not an automatic update, because identifiers are printed o
 
 ---
 
+## Label Codes
+
+Identifiers can be edited, and they belong to an inventory. A label printed with the identifier stops working when you rename the identifier or move the entry to another inventory. For printed labels, OpenInvento therefore uses a separate **label code** by default, for example `G65J-JKSJ`:
+
+- **Fixed:** an entry gets its label code the first time it is printed with one. After that, the code never changes, and every later print uses the same code. Entries that were never printed with a label code don't have one.
+- **Independent of the identifier and the inventory:** renaming the identifier, changing the category or moving the entry to another inventory doesn't affect the label code, so its labels keep working.
+- **Unique in the whole instance:** a label code opens exactly one entry, even without a link and without naming its inventory.
+- **Checked:** a label code has 8 characters. The first 7 are random, the last one is a check character, so a mistyped code is never taken for another entry's label code. A code whose check character doesn't match is looked up only as an identifier or a product barcode. Like identifiers, label codes use uppercase letters and digits only, without the easily confused `I`, `L`, `O` and `U`. When typing a code, lowercase, hyphens and spaces are fine, and `O`, `I` and `L` are read as `0`, `1` and `1`.
+- **Deleted with the entry:** when an entry is deleted, its label code is deleted too.
+
+The identifier stays as it is: it is still shown in the app, and you can still print it instead of the label code, for example for codes you also want to write by hand.
+
+### Grouping
+
+Each inventory sets how its label codes are printed for people to read by default, under **Inventory Settings** &rarr; **Label codes** &rarr; **Default grouping**:
+
+| Grouping | Example |
+| :--- | :--- |
+| `XXXX-XXXX` (default) | `G65J-JKSJ` |
+| `XX-XX-XX-XX` | `G6-5J-JK-SJ` |
+| `XXXXXXXX` | `G65JJKSJ` |
+
+A single print can use another grouping, for example one that suits the label size: open **Advanced** in the print options and pick it under **Grouping**. This applies to that print only and doesn't change the default.
+
+The grouping only changes the printed text. QR codes, barcodes and links always contain the code without separators. The default follows the entry's current inventory: after a move, new labels use the default of the new inventory, and labels printed before keep working.
+
+---
+
 ## Generating Printable PDF Labels
 
 OpenInvento allows you to export ready-to-print PDF label sheets tailored for standard label paper or sticker sheets:
@@ -45,6 +73,11 @@ OpenInvento allows you to export ready-to-print PDF label sheets tailored for st
 1. Select one or more items (articles, boxes, shelves, or areas) from the inventory view.
 2. Click **Print Labels** in the action toolbar.
 3. Choose your print preferences:
+   - **Content**:
+     - `Label code` (recommended): the entry's fixed [label code](#label-codes). Entries without one get it now.
+     - `Identifier`: the editable identifier. Labels stop working when it changes. No label code is created.
+
+     The choice applies to this print job only and to QR codes and barcodes alike. With `Label code`, **Advanced** lets you change the [grouping](#grouping) for this print.
    - **Code Type**:
      - `QR Code`: High-density 2D matrix code; easily scanned by smartphones even at smaller dimensions.
      - `Barcode (Code128)`: Standard 1D linear barcode; ideal for handheld laser or optical USB/Bluetooth scanners.
@@ -52,7 +85,7 @@ OpenInvento allows you to export ready-to-print PDF label sheets tailored for st
    - **Sheet Layout**:
      - `Vertical`: 4 columns &times; 2 rows (8 labels per page).
      - `Horizontal`: 2 columns &times; 4 rows (8 labels per page).
-   - **Error Correction** (QR codes only):
+   - **Error Correction** (QR codes only, under **Advanced**):
      - `Medium` (recommended): still readable when part of the code is scratched or dirty.
      - `Low`: a smaller code, but less tolerant of damage.
 4. Click **Generate PDF** to download the label sheet.
@@ -62,26 +95,85 @@ OpenInvento allows you to export ready-to-print PDF label sheets tailored for st
 Each printed cell includes:
 1. **Item Title**: Bold item name (up to 32 characters).
 2. **Code**: Centered high-resolution vector QR code or Code128 barcode.
-3. **Reference Footer**: Object type and identifier (e.g., `article: 7GQ2MX4` or `box: K4B1L9V`).
+3. **Reference Footer**: Object type and the printed code: the grouped label code (e.g., `article: G65J-JKSJ`) or the identifier (e.g., `box: K4B1L9V`).
 
 ### What a QR Code Contains
 
-A QR code contains a link to its entry, so any phone camera app can open it, not only the scanner in OpenInvento:
+A QR code contains a link to its entry, so any phone camera app can open it, not only the scanner in OpenInvento. With a label code, the link contains only the code:
+
+```text
+https://inventory.example.com/i/{label code}
+```
+
+Labels printed with the identifier, and all labels printed before label codes existed, contain the inventory and the identifier:
 
 ```text
 https://inventory.example.com/i/{inventory identifier}/{identifier}
 ```
 
-- **Smaller codes:** if both identifiers only use uppercase letters and digits, the whole link is written in uppercase, like `HTTPS://INVENTORY.EXAMPLE.COM/I/K7M2Q/7GQ2MX4`. QR codes store uppercase text much more compactly, so the code gets smaller or more robust. Entries with older mixed-case identifiers get the same link in lowercase.
+Both kinds of links keep working.
+
+- **Smaller codes:** a label code link is written in uppercase, like `HTTPS://INVENTORY.EXAMPLE.COM/I/G65JJKSJ`, unless the address can't be. With identifiers, if both identifiers only use uppercase letters and digits, the whole link is written in uppercase, like `HTTPS://INVENTORY.EXAMPLE.COM/I/K7M2Q/7GQ2MX4`. QR codes store uppercase text much more compactly, so the code gets smaller or more robust. Entries with older mixed-case identifiers get the same link in lowercase.
 - **Opening a link:** OpenInvento asks for a login first if needed, then opens the entry and switches to its inventory. A code that doesn't exist, or belongs to an inventory you're not a member of, shows "Code not found". With the [Public page module](./modules#public-page-module-publicpage), people who aren't signed in see the entry's public page instead of the login, if its owner turned it on.
-- **Only an identifier:** without `APP_URL`, the QR code holds just the identifier, as Code128 barcodes always do. Identifiers `.` and `..` also stay without a link, because such a link can't reach the entry.
-- **Turning links off:** administrators can switch this off under **Settings** &rarr; **Admin settings (instance)** &rarr; **URLs in QR codes**. QR codes then hold only the identifier.
+- **Only the code:** without `APP_URL` or `SCAN_BASE_URL`, the QR code holds just the label code or the identifier, as Code128 barcodes always do. Identifiers `.` and `..` also stay without a link, because such a link can't reach the entry.
+- **Turning links off:** administrators can switch this off under **Settings** &rarr; **Admin settings (instance)** &rarr; **URLs in QR codes**. QR codes then hold only the label code or the identifier.
 - **Before printing:** while links are on, the label options show which address the QR codes point to.
 
 :::caution
 Moving your instance
 Printed links point to the address they were printed with. If your instance moves to another address, those labels stop opening their entries. To keep labels valid across moves, point QR codes at a short address of your own with [`SCAN_BASE_URL`](../setup-installation/configuration#links-in-qr-codes-scan_base_url), which redirects to your instance.
 :::
+
+
+---
+
+## Tape Labels for Label Printers
+
+Label printers like the Brother P-touch series print one label at a time on tape. OpenInvento renders such labels as PNG images directly in printer dots, so every module of the QR code is a whole number of dots and prints sharply.
+
+1. Open **Code Management** in the sidebar and select one or more entries.
+2. Under **Output**, choose **Label for label printers (PNG)**.
+3. Under **Content**, keep the [label code](#label-codes) or choose the identifier, as for PDF labels. The [grouping](#grouping) of a label code can be changed for this print under **Advanced**.
+4. Choose the **Tape** in your printer, then a layout. Each layout shows a preview of the first selected entry, with the label's length and its error correction. An entry without a label code is previewed with a sample code; its label code is created when you download the label.
+5. To print the entry's name too, check **Print the entry's name**.
+6. Click **Download labels**. One entry gives a PNG file, several entries give a ZIP archive with one PNG per entry, named after its printed code.
+
+Print the image at 100 % on tape of the chosen width, for example with the printer's own software. The image has the printer's resolution; scaling it would make the QR code harder to read.
+
+### Tapes
+
+TZe tape in 36, 24, 18, 12 and 9 mm, for P-touch printers with a resolution of 360 dpi, like the PT-P900W. The printable part of the tape is filled completely, and the blank tape edge counts as part of the margin a scanner needs around the code. On clear tape that margin is missing, so use white or colored tape.
+
+| Tape | Layouts | Error correction | Length without name |
+| :--- | :--- | :---: | :--- |
+| 36 mm | Large code, Compact | H | about 39 or 29 mm |
+| 24 mm | Large code, Side by side | H | about 28 or 39 mm |
+| 18 mm | Large code, Side by side | H | about 19 or 33 mm |
+| 12 mm | Side by side | H | about 25 mm |
+| 9 mm | Side by side | Q | about 20 mm |
+
+The lengths are for a label code link like `HTTPS://GO2X.DE/I/G65JJKSX`. A link with the identifier is a few characters longer, like `HTTPS://GO2X.DE/I/URB29/G65JJKS`; on 9 mm tape it gets level M instead of Q. Narrower tape than 9 mm is too small for a QR code with a link.
+
+### Layouts
+
+| Large code | Compact | Side by side |
+| :---: | :---: | :---: |
+| ![Large code: QR code across the tape, code next to it](/img/labels/tape-large.svg) | ![Compact: QR code with the code below it](/img/labels/tape-compact.svg) | ![Side by side: QR code across the tape, code upright beside it in two lines](/img/labels/tape-narrow.svg) |
+| QR code across the full tape width, code turned next to it. The shortest label on 24 and 18 mm tape. | For 36 mm tape: smaller QR code with the code below it, for a short label. | QR code across the tape, code upright beside it in two lines. For 24 to 9 mm tape; the code is easier to read than in Large code. |
+
+Every layout contains the same [QR code](#what-a-qr-code-contains) as the PDF labels, and the printed code in a fixed-width font, so codes of the same length are always printed the same size. In Side by side, a grouped label code breaks between its groups: `G65J-JKSX` becomes `G65J` above `JKSX`, `G6-5J-JK-SX` becomes `G6-5J` above `JK-SX`.
+
+### The Entry's Name
+
+With **Print the entry's name**, the name follows the code, so you can recognize a box without scanning it. The label gets longer for it:
+
+- **One or two lines:** the name is wrapped so the label stays as short as possible, `Kitchen cables` becomes `Kitchen` above `cables`.
+- **Long names** are cut off after two lines of about 60 mm and end in `…`.
+- **The same size on every label** of a tape, with or without accents like `Ä`.
+
+### Error Correction
+
+There is no error correction option for tape labels. Each label gets the highest level that still fits on the tape, in the order H, Q, M, L, as long as a module of the QR code stays at least 4 printer dots wide (0.28 mm). Higher levels keep the code readable when more of it is scratched or covered, and on tape they often cost no space. Level H still reads with about 30 % of the code damaged, M with about 15 %.
 
 ---
 
@@ -93,9 +185,10 @@ When you need to find an item or verify what is stored inside a box:
 2. Click **Scan a code** to use the camera, or the **External Barcode Scanner** button next to it to use a barcode scanner.
 3. OpenInvento opens the article, box, shelf, or area that belongs to the code.
 
-The scanner reads the links in QR codes, plain identifiers, and the [product barcodes](#product-barcodes) stored on articles:
+The scanner reads the links in QR codes, plain label codes and identifiers, and the [product barcodes](#product-barcodes) stored on articles:
 
-- **Identifiers first:** a code that is an entry's identifier always opens that entry, even if an article has the same number as a barcode.
+- **Label codes first:** a code with a valid check character that is an entry's label code opens that entry.
+- **Then identifiers:** a code that is an entry's identifier opens that entry, even if an article has the same number as a barcode.
 - **Then product barcodes:** otherwise OpenInvento looks for articles with that barcode, starting with the selected inventory, then in all other inventories you're a member of.
 - **Several matches:** the same product can be stored in several places, for example a spare pack in the cellar and an open one in the kitchen. Then a list shows every match with its inventory, and you pick the one you mean.
 
