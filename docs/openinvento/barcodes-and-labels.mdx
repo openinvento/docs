@@ -12,6 +12,8 @@ Physical inventory is only as good as your ability to identify and locate items 
 
 Every component in OpenInvento—including **Areas**, **Shelves**, **Boxes**, and **Articles**—is automatically assigned a unique alphanumeric **identifier** (e.g. `7GQ2MX4`). New identifiers use uppercase letters and digits only, without the easily confused `I`, `L`, `O` and `U`; entries created with older versions may still have mixed-case identifiers.
 
+If the entry's category has an [identifier prefix](./concepts#identifier-prefixes), new identifiers start with it, e.g. `WZ3F7K2QX`. Labels that carry the identifier instead of the label code then get a few more characters in the QR code and the text below it.
+
 These identifiers are:
 - Compact and optimized for fast barcode rendering and camera scanning.
 - Permanent and uniquely indexed across your inventory.
