@@ -124,6 +124,57 @@ Moving your instance
 Printed links point to the address they were printed with. If your instance moves to another address, those labels stop opening their entries. To keep labels valid across moves, point QR codes at a short address of your own with [`SCAN_BASE_URL`](../setup-installation/configuration#links-in-qr-codes-scan_base_url), which redirects to your instance.
 :::
 
+
+---
+
+## Tape Labels for Label Printers
+
+Label printers like the Brother P-touch series print one label at a time on tape. OpenInvento renders such labels as PNG images directly in printer dots, so every module of the QR code is a whole number of dots and prints sharply.
+
+1. Open **Code Management** in the sidebar and select one or more entries.
+2. Under **Output**, choose **Label for label printers (PNG)**.
+3. Under **Content**, keep the [label code](#label-codes) or choose the identifier, as for PDF labels. The [grouping](#grouping) of a label code can be changed for this print under **Advanced**.
+4. Choose the **Tape** in your printer, then a layout. Each layout shows a preview of the first selected entry, with the label's length and its error correction. An entry without a label code is previewed with a sample code; its label code is created when you download the label.
+5. To print the entry's name too, check **Print the entry's name**.
+6. Click **Download labels**. One entry gives a PNG file, several entries give a ZIP archive with one PNG per entry, named after its printed code.
+
+Print the image at 100 % on tape of the chosen width, for example with the printer's own software. The image has the printer's resolution; scaling it would make the QR code harder to read.
+
+### Tapes
+
+TZe tape in 36, 24, 18, 12 and 9 mm, for P-touch printers with a resolution of 360 dpi, like the PT-P900W. The printable part of the tape is filled completely, and the blank tape edge counts as part of the margin a scanner needs around the code. On clear tape that margin is missing, so use white or colored tape.
+
+| Tape | Layouts | Error correction | Length without name |
+| :--- | :--- | :---: | :--- |
+| 36 mm | Large code, Compact | H | about 39 or 29 mm |
+| 24 mm | Large code, Side by side | H | about 28 or 39 mm |
+| 18 mm | Large code, Side by side | H | about 19 or 33 mm |
+| 12 mm | Side by side | H | about 25 mm |
+| 9 mm | Side by side | Q | about 20 mm |
+
+The lengths are for a label code link like `HTTPS://GO2X.DE/I/G65JJKSX`. A link with the identifier is a few characters longer, like `HTTPS://GO2X.DE/I/URB29/G65JJKS`; on 9 mm tape it gets level M instead of Q. Narrower tape than 9 mm is too small for a QR code with a link.
+
+### Layouts
+
+| Large code | Compact | Side by side |
+| :---: | :---: | :---: |
+| ![Large code: QR code across the tape, code next to it](/img/labels/tape-large.svg) | ![Compact: QR code with the code below it](/img/labels/tape-compact.svg) | ![Side by side: QR code across the tape, code upright beside it in two lines](/img/labels/tape-narrow.svg) |
+| QR code across the full tape width, code turned next to it. The shortest label on 24 and 18 mm tape. | For 36 mm tape: smaller QR code with the code below it, for a short label. | QR code across the tape, code upright beside it in two lines. For 24 to 9 mm tape; the code is easier to read than in Large code. |
+
+Every layout contains the same [QR code](#what-a-qr-code-contains) as the PDF labels, and the printed code in a fixed-width font, so codes of the same length are always printed the same size. In Side by side, a grouped label code breaks between its groups: `G65J-JKSX` becomes `G65J` above `JKSX`, `G6-5J-JK-SX` becomes `G6-5J` above `JK-SX`.
+
+### The Entry's Name
+
+With **Print the entry's name**, the name follows the code, so you can recognize a box without scanning it. The label gets longer for it:
+
+- **One or two lines:** the name is wrapped so the label stays as short as possible, `Kitchen cables` becomes `Kitchen` above `cables`.
+- **Long names** are cut off after two lines of about 60 mm and end in `…`.
+- **The same size on every label** of a tape, with or without accents like `Ä`.
+
+### Error Correction
+
+There is no error correction option for tape labels. Each label gets the highest level that still fits on the tape, in the order H, Q, M, L, as long as a module of the QR code stays at least 4 printer dots wide (0.28 mm). Higher levels keep the code readable when more of it is scratched or covered, and on tape they often cost no space. Level H still reads with about 30 % of the code damaged, M with about 15 %.
+
 ---
 
 ## Scanning & Fast Lookups

@@ -381,6 +381,50 @@ POST /api/codes/pdf/
 Before label codes, the PDF always contained the identifier. Send `"content": "identifier"` to keep that.
 :::
 
+#### Tape Label Generation
+
+Renders [tape labels](./barcodes-and-labels#tape-labels-for-label-printers) as PNG images in printer dots. The tapes and the layouts that fit on each come from:
+
+```http
+GET /api/codes/label/options/
+```
+```json
+{
+  "default_media": "tze-36-360",
+  "max_labels": 200,
+  "media": [
+    { "id": "tze-36-360", "system": "tze", "width_mm": 36, "dpi": 360, "layouts": ["large", "compact"] },
+    { "id": "tze-24-360", "system": "tze", "width_mm": 24, "dpi": 360, "layouts": ["large", "narrow"] },
+    { "id": "tze-12-360", "system": "tze", "width_mm": 12, "dpi": 360, "layouts": ["narrow"] }
+  ]
+}
+```
+
+A tape's ID names the tape, its width and the printer's resolution. Then render the labels:
+
+```http
+POST /api/codes/label/
+```
+```json
+{
+  "uuids": ["e1f2a3b4-c5d6-7e8f-9a0b-1c2d3e4f5a6b"],
+  "media": "tze-36-360",
+  "layout": "large",
+  "name": true,
+  "content": "label_code",
+  "grouping": "4-4"
+}
+```
+
+- `uuids` (required): the entries to label, at most `max_labels` from the options (200).
+- `media` (optional): a tape ID from the options, `tze-36-360` by default.
+- `layout` (optional): one of the tape's layouts, its first one by default.
+- `name` (optional): `true` prints the entry's name after the code, `false` by default.
+- `content` and `grouping` (optional): as for the PDF above. By default the label holds the entry's label code, which is created on the first print.
+- `preview` (optional): `true` renders without creating a label code. An entry that has none yet gets a sample code of the same length, so the preview has the real size. `false` by default.
+
+*Returns `image/png` for one entry, with the QR code's error correction level in the `X-Label-Error-Correction` header, or `application/zip` with one PNG per entry, named after its printed code.*
+
 ---
 
 ### 7. Dashboard Statistics
