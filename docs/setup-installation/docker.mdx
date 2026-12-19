@@ -2,161 +2,148 @@
 sidebar_position: 1
 ---
 
-# Docker Installation
+# Docker
 
-The recommended and simplest way to run OpenInvento is using **Docker** and **Docker Compose**. All backend services, database migrations, and static frontend assets are bundled into a single optimized container image hosted on GitHub Container Registry (`ghcr.io/openinvento/openinvento`).
+Docker Compose is the recommended general-purpose installation. OpenInvento
+runs in one container; the database, uploaded images, and attachments live in
+the persistent `/data` volume.
 
----
+## Requirements
 
-## Prerequisites
+- Docker Engine with Docker Compose V2 (`docker compose`)
+- A host port available for the web interface (the example uses `8080`)
+- A persistent Docker volume or host directory for `/data`
 
-Before starting, ensure you have installed:
-- [Docker Engine](https://docs.docker.com/engine/install/) (v20.10 or newer)
-- [Docker Compose](https://docs.docker.com/compose/install/) (Compose V2 recommended)
+## Install with Docker Compose
 
----
-
-## Method 1: Docker Compose (Recommended)
-
-Docker Compose allows you to define your configuration cleanly in version-controlled files.
-
-### 1. Create a Project Directory
-
-Create a directory for your OpenInvento deployment:
-
-```bash
-mkdir openinvento && cd openinvento
-```
-
-### 2. Create `docker-compose.yml`
-
-Create a `docker-compose.yml` file with the following contents:
+1. Create a deployment directory and save the Compose file below as
+   `docker-compose.yml`.
+2. Create a `.env` file beside it. Set the browser URL, a unique secret key,
+   and a strong initial administrator password. The values shown as
+   `REPLACE_...` are placeholders and must be replaced.
+3. Start the app with `docker compose up -d`.
+4. Open the URL configured in `APP_URL` and sign in with the initial admin
+   credentials. OpenInvento prompts you to change the password after the first
+   login.
 
 ```yaml title="docker-compose.yml"
 services:
   openinvento:
-    image: ghcr.io/openinvento/openinvento:latest
-    container_name: openinvento
+    image: ghcr.io/openinvento/openinvento:${OPENINVENTO_VERSION:-latest}
     restart: unless-stopped
     ports:
-      - "8080:80"
+      - "${PORT:-8080}:80"
+    environment:
+      APP_URL: ${APP_URL}
+      APP_URLS: ${APP_URLS:-}
+      SECRET_KEY: ${SECRET_KEY}
+      DATA_DIRECTORY: /data
+      INIT_ADMIN_USERNAME: ${INIT_ADMIN_USERNAME:-admin}
+      INIT_ADMIN_PASSWORD: ${INIT_ADMIN_PASSWORD}
+      CREATE_INIT_ADMIN: ${CREATE_INIT_ADMIN:-true}
+      ENABLE_SIGNUP: ${ENABLE_SIGNUP:-false}
     volumes:
       - openinvento-data:/data
-    env_file:
-      - .env
 
 volumes:
   openinvento-data:
-    driver: local
+    name: openinvento-data
 ```
 
-### 3. Create `.env`
-
-Create a `.env` file in the same directory to configure your instance:
-
-```bash title=".env"
-# The public URL where OpenInvento will be accessed
-APP_URL=http://localhost:8080
-
-# Secret key for Django session and security signing (replace with a long random string)
-SECRET_KEY=change-this-to-a-very-long-and-secure-random-secret-key
-
-# Storage path inside the container
-DATA_DIRECTORY=/data
-
-# Initial Administrator Credentials (used only on first startup)
-CREATE_INIT_ADMIN=true
+```dotenv title=".env"
+PORT=8080
+OPENINVENTO_VERSION=latest
+APP_URL=http://192.168.1.20:8080
+# Optional comma-separated additional browser origins; APP_URL remains primary.
+# APP_URLS=https://inventory.example.com,http://192.168.1.20:8080
+SECRET_KEY=REPLACE_WITH_A_LONG_RANDOM_SECRET
 INIT_ADMIN_USERNAME=admin
-# Keep the single quotes: Compose would otherwise replace $... in the password with variables.
-# Choose a password without single quotes.
-INIT_ADMIN_PASSWORD='<set your own password before the first start>'
-
-# Feature Flags
+INIT_ADMIN_PASSWORD=REPLACE_WITH_A_STRONG_PASSWORD
+CREATE_INIT_ADMIN=true
 ENABLE_SIGNUP=false
-ENABLE_UPDATE_CHECKER=true
-ALLOW_INVENTORY_USER_INVITES=true
 ```
 
-:::tip Generating a Secret Key
-You can generate a secure random secret key with OpenSSL:
+Generate a secret key with `openssl rand -hex 32`. Do not reuse the placeholder
+or commit your `.env` file. Compose reads `.env` automatically from the project
+directory.
+
+## Set `APP_URL` correctly
+
+`APP_URL` must match the origin users actually open in their browser. Include
+the scheme (`http://` or `https://`) and a non-default port. For example, use
+`http://192.168.1.20:8080` for direct LAN access or
+`https://inventory.example.com` when users access the app through a reverse
+proxy. A mismatch causes CSRF checks to fail. Keep `APP_URL` as the primary
+origin and add any other complete browser origins in a comma-separated
+`APP_URLS` value.
+
+When using a reverse proxy, set `APP_URL` to the external URL and configure
+the proxy to forward the original `Host`, `X-Forwarded-For`, and
+`X-Forwarded-Proto` headers. The proxy must set `X-Forwarded-Proto` itself.
+Keep `APP_URL` as the primary origin and add any other browser origins in
+`APP_URLS`.
+See [URL and host configuration](./configuration#url--host-configuration-app_url--app_urls)
+and [trusted proxies](../security/ratelimits).
+
+## Version and updates
+
+The example follows `latest`. To pin a release, set `OPENINVENTO_VERSION` to a
+published tag such as `v1.7.0`. Published releases are also pushed with their
+fixed version tag. To update the running container:
+
 ```bash
-openssl rand -hex 32
-```
-:::
-
-### 4. Start the Application
-
-Launch OpenInvento in the background:
-
-```bash
+docker compose pull
 docker compose up -d
 ```
 
-View the startup logs to ensure everything initialized properly:
+## Backups and data
+
+The named volume `openinvento-data` stores all application data. Back it up
+before upgrading, moving hosts, or changing the volume. One simple offline
+backup is:
 
 ```bash
-docker compose logs -f
+docker compose stop
+docker run --rm \
+  -v openinvento-data:/data:ro \
+  -v "$PWD:/backup" \
+  alpine tar -czf /backup/openinvento-data.tar.gz -C /data .
+docker compose start
 ```
 
----
+Keep the backup somewhere separate from the Docker host. Restoring requires
+extracting it into the same named volume before starting OpenInvento.
 
 ## Method 2: Manual Docker Run
 
-If you prefer using pure Docker commands without Compose, you can run OpenInvento directly:
-
-### 1. Create a Persistent Data Volume
+For a single container without Compose, create a named volume and start the
+image directly. Replace the URL, secret, and password placeholders first:
 
 ```bash
 docker volume create openinvento-data
-```
-
-### 2. Run the Container
-
-```bash
 docker run -d \
   --name openinvento \
   --restart unless-stopped \
-  -v openinvento-data:/data \
   -p 8080:80 \
+  -v openinvento-data:/data \
   -e DATA_DIRECTORY=/data \
-  -e APP_URL=http://localhost:8080 \
+  -e APP_URL=http://192.168.1.20:8080 \
+  -e SECRET_KEY=REPLACE_WITH_A_LONG_RANDOM_SECRET \
   -e INIT_ADMIN_USERNAME=admin \
-  -e INIT_ADMIN_PASSWORD='<set your own password before the first start>' \
+  -e INIT_ADMIN_PASSWORD=REPLACE_WITH_A_STRONG_PASSWORD \
   -e CREATE_INIT_ADMIN=true \
   -e ENABLE_SIGNUP=false \
-  -e ENABLE_UPDATE_CHECKER=true \
-  -e ALLOW_INVENTORY_USER_INVITES=true \
-  -e SECRET_KEY=replace-with-a-long-random-secret \
   ghcr.io/openinvento/openinvento:latest
 ```
 
----
+The example secret should be generated with `openssl rand -hex 32`. If your
+password contains shell-special characters, quote or escape it for your shell.
+Keep the named volume when replacing the container during an update.
 
-## First Login & Initial Setup
+## Other installation methods
 
-1. Open your browser and navigate to `http://localhost:8080` (or your configured `APP_URL`).
-2. Log in using your initial administrator username (`INIT_ADMIN_USERNAME`) and password (`INIT_ADMIN_PASSWORD`).
-3. Upon first login, you will be prompted immediately to change your password for security.
-4. Once completed, your default inventory is created and ready for use.
-
-:::info Initial Admin Auto-Creation
-The initial administrator account is created only when the database contains no users. If the database already contains users, `CREATE_INIT_ADMIN` is ignored and will not overwrite existing credentials.
-:::
-
----
-
-## Running Behind a Reverse Proxy (Nginx, Traefik, Caddy)
-
-When exposing OpenInvento publicly with HTTPS:
-
-1. Set `APP_URL` to your full public HTTPS URL, for example: `APP_URL=https://inventory.example.com`.
-2. Ensure your reverse proxy forwards standard HTTP headers:
-   - `Host: $host`
-   - `X-Forwarded-For: $proxy_add_x_forwarded_for`
-   - `X-Forwarded-Proto: https`
-
-    The proxy must set `X-Forwarded-Proto` itself and not pass on a value sent by the client. Caddy and Traefik do this by default; with Nginx, use `proxy_set_header X-Forwarded-Proto $scheme;`.
-
-    From v1.5.0, when `APP_URL` and every entry of `APP_URLS` use `https://`, OpenInvento sends the session and CSRF cookies with the `Secure` flag and takes the scheme from `X-Forwarded-Proto` (the Nginx inside the container passes it on). See [URL & Host Configuration](./configuration#url--host-configuration-app_url--app_urls).
-
-3. Configure trusted proxy IP ranges and the proxy hop count for rate limiting. See [Rate Limiting and Trusted Proxies](../security/ratelimits).
+- [Home Assistant App](./home-assistant)
+- [CasaOS](./casaos)
+- [Unraid](./unraid)
+- [Umbrel](./umbrel)
+- [TrueNAS SCALE](./truenas)

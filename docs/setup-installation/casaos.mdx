@@ -1,0 +1,50 @@
+---
+sidebar_position: 1.2
+---
+
+# CasaOS
+
+CasaOS can install OpenInvento from its Docker Compose template. The template
+publishes container port `80` on host port `8080` and stores application data
+under `/DATA/AppData/openinvento/data`.
+
+## Install
+
+1. Open the CasaOS **App Store** and choose **Custom Install** (or the option
+   to install an app from a Docker Compose file in your CasaOS version).
+2. Open the [OpenInvento CasaOS Compose template](https://github.com/openinvento/openinvento/blob/main/deploy/casaos/docker-compose.yml)
+   and copy its contents into the Compose editor.
+3. Before deploying, replace the `SECRET_KEY` and `INIT_ADMIN_PASSWORD`
+   expressions with your own values. For example, set `SECRET_KEY` to the
+   output of `openssl rand -hex 32`. These values are required; the visible
+   placeholders are not credentials. Set `INIT_ADMIN_USERNAME` if you want a
+   different administrator name.
+4. Set `APP_URL` to the URL you will use from your browser. The example host
+   port is `8080`; if you change the published port, change the port in
+   `APP_URL` too.
+5. Deploy the app and open `APP_URL`. Sign in with the initial administrator
+   credentials, then change the password when prompted.
+
+If CasaOS does not substitute Compose variables from a `.env` file in its
+editor, replace each `${...}` expression in the Compose file with its actual
+value before deploying. Leave `DATA_DIRECTORY` set to `/data` and keep the
+volume mapping intact so updates do not erase application data.
+
+## Set `APP_URL` correctly
+
+`APP_URL` must match the origin used in your browser, including `http://` or
+`https://` and any non-default port. For example, direct access with the
+default mapping is `http://192.168.1.20:8080`. If you use a reverse proxy, set
+it to the external URL users open. A mismatch causes CSRF checks to fail. Keep
+`APP_URL` as the primary origin and use `APP_URLS` for any additional
+comma-separated browser origins.
+
+Keep public signup disabled unless you intend to allow visitors to create
+accounts. Store a backup of `/DATA/AppData/openinvento/data` before updating or
+migrating CasaOS.
+
+## Update
+
+The template uses the `latest` image tag. To apply an update, pull/redeploy the
+app from CasaOS. To stay on a fixed version instead, edit the image tag to a
+published release such as `v1.7.0` and update it deliberately later.

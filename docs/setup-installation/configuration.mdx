@@ -17,7 +17,7 @@ Below is the complete reference table of all environment variables supported by 
 | `APP_URL` | **Recommended** | `None` | Primary public URL of your OpenInvento instance. Supports `https://domain.com`, `http://localhost:8080`, or bare hosts like `example.com:8080`. Bare hosts default to `http://`. |
 | `APP_URLS` | No | `None` | Comma-separated list of additional URLs or hostnames where the application can be accessed (same format as `APP_URL`). |
 | `SCAN_BASE_URL` | No | `None` | Origin for the links in printed QR codes, for example a short domain that redirects to your instance. Falls back to `APP_URL`. Origin only: a path is an error at startup. See [Links in QR codes](#links-in-qr-codes-scan_base_url). Available after v1.5.0. |
-| `SECRET_KEY` | **Recommended** | Unsafe fallback | Secret key used for cryptographic signing, session verification, and CSRF tokens. Set a long, secure random value in production. |
+| `SECRET_KEY` | **Yes** | None | Required secret key used for cryptographic signing, session verification, and CSRF tokens. The application refuses to start without it. |
 | `DATA_DIRECTORY` | No | `/data` | Path to the directory where the SQLite database, uploaded media files, and attachments are persisted. |
 | `INIT_ADMIN_USERNAME` | Required if admin auto-created | `None` | Username for the initial administrator user account. |
 | `INIT_ADMIN_PASSWORD` | Required if admin auto-created | `None` | Password for the initial administrator user account. You will be prompted to change this upon first login. |
@@ -92,7 +92,7 @@ If the instance moves, you only change this redirect instead of reprinting label
 
 ## Security & Secrets (`SECRET_KEY`)
 
-The `SECRET_KEY` is used for cryptographic signing. If left unset, OpenInvento will fall back to an unsafe default, which is unsuitable for production environments.
+The `SECRET_KEY` is required for cryptographic signing. OpenInvento refuses to start when it is missing. Keep the key private and stable across restarts; changing it invalidates existing sessions and signatures.
 
 To generate a secure key:
 ```bash

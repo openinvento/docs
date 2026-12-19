@@ -1,0 +1,55 @@
+---
+sidebar_position: 1.1
+---
+
+# Home Assistant App
+
+The OpenInvento Home Assistant App runs the upstream OpenInvento container
+under Home Assistant Supervisor. Its data is kept in the app data directory
+and included in Home Assistant backups.
+
+Home Assistant Apps are available on Home Assistant OS installations with
+Supervisor. They are not available with Home Assistant Container.
+
+## Install
+
+1. In Home Assistant, open **Settings → Apps** and choose **App store**.
+2. Open the three-dot menu, choose **Repositories**, and add
+   `https://github.com/openinvento/ha-openinvento-app`.
+3. Find **OpenInvento** in the app store, open it, and select **Install**.
+4. Before starting it, open its configuration and set **App URL**, **Secret
+   key**, **Initial administrator username**, and **Initial administrator
+   password**. The Home Assistant app configuration masks the secret and
+   password values.
+5. Save the configuration, start the app, and open its **Open Web UI** link.
+
+## Configure the app
+
+The default published host port is `8080`, while the container listens on port
+`80`. The initial App URL is `http://homeassistant.local:8080`; replace it if
+you use a different Home Assistant hostname, host IP, port, or reverse proxy.
+If port 8080 is already occupied, change the app's host port under **Network**
+and update **App URL** to match.
+
+Generate a long random secret key, for example with `openssl rand -hex 32`.
+Choose a strong initial administrator password; OpenInvento asks you to change
+it on first login. Public signup is disabled by default. Keep it disabled
+unless you intend to allow anyone who can reach the instance to register.
+
+**App URL must match the URL you open in the browser**, including the scheme
+and any non-default port. For example, if you open
+`http://192.168.1.20:8080`, set App URL to that exact origin. If you use an
+HTTPS reverse proxy, use the proxy's external HTTPS origin. A mismatch causes
+CSRF checks to fail. For multiple browser origins, use **Additional trusted
+URLs** with a comma-separated list instead of relying on one URL.
+
+## Data, backups, and updates
+
+The app stores its database and uploaded files under `/data`; Home Assistant
+includes the app data in its backups. Create a Home Assistant backup before
+restoring, moving, or updating the app. Updates to this Home Assistant app
+track the upstream OpenInvento release and publish a corresponding app image.
+
+See the [Home Assistant app repository](https://github.com/openinvento/ha-openinvento-app)
+for app-specific release notes and troubleshooting. For the full environment
+variable reference, see [configuration](./configuration).
