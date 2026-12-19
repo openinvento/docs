@@ -11,9 +11,28 @@ TRUSTED_PROXY_IPS=10.0.0.10/32,10.0.1.0/24
 DRF_NUM_PROXIES=1
 ```
 
-- `TRUSTED_PROXY_IPS` is a comma-separated list of trusted proxy IP addresses or CIDR ranges. Restrict it to the actual addresses or networks of your reverse proxies.
+- `TRUSTED_PROXY_IPS` is a comma-separated list of trusted proxy addresses or networks, written as `address` or `address/prefix` for IPv4 and IPv6. The default is `127.0.0.1,::1`. Restrict it to the actual addresses or networks of your reverse proxies.
 - `DRF_NUM_PROXIES` is the number of trusted proxy hops seen by Django REST Framework when it resolves the client IP. Use `1` with the bundled nginx. Increase it only when the deployment adds known, trusted proxy hops.
 - Never set `TRUSTED_PROXY_IPS` to `0.0.0.0/0`. That trusts forwarded client-IP headers from every source and allows clients to bypass IP-based throttling.
+
+From the release after v1.7.0, the container checks every entry at start-up. An invalid entry stops the start with a message that names it. These forms are rejected:
+
+- host names, such as `traefik`
+- zone ids, such as `fe80::1%eth0`
+- netmask forms, such as `10.0.0.0/255.255.255.0`
+- IPv4-mapped networks, such as `::ffff:192.0.2.0/120`. Use the IPv4 network instead, for example `192.0.2.0/24`.
+
+An IPv4-mapped address such as `::ffff:10.0.0.1` is accepted and used as `10.0.0.1`.
+
+:::warning[Breaking change after v1.7.0]
+Earlier versions passed every entry on to nginx unchanged, so a host name such as `traefik` worked. nginx resolves a name only once at start-up: if the proxy container later got another address, the old address stayed trusted. Host names are therefore no longer accepted, and a configuration that uses one stops the container at start-up.
+:::
+
+Use the network of the proxy instead of its name. With Docker Compose, for example, take the subnet of the network the proxy and OpenInvento share:
+
+```bash
+docker network inspect <project>_default --format '{{range .IPAM.Config}}{{.Subnet}} {{end}}'
+```
 
 The external proxy must preserve the client address and connection scheme when forwarding requests:
 
@@ -31,6 +50,10 @@ Only trust these headers when requests can reach the application through the con
 DRF throttling protects authentication views inside the application. It uses the resolved client IP, so `TRUSTED_PROXY_IPS` and `DRF_NUM_PROXIES` must match the actual proxy chain for limits to apply to the real client rather than the proxy itself.
 
 Throttling is an abuse-control measure, not a replacement for strong passwords, MFA at an identity provider, or a network-level firewall. It also does not prevent all denial-of-service traffic because requests still reach the application stack before they are rejected.
+
+### IPv6 clients
+
+From the release after v1.7.0, DRF throttling counts IPv6 clients per `/64` network instead of per address, because an IPv6 client can choose from the many addresses of its own `/64`. Several IPv6 clients inside one `/64` therefore share one limit. IPv4 clients are still counted per address, and the rates themselves do not change. The bundled nginx limits stay per address.
 
 ### Bundled nginx limits
 
