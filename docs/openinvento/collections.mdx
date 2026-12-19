@@ -1,0 +1,53 @@
+---
+sidebar_position: 12
+---
+
+# Collections
+
+:::info[Available after v1.7.0]
+The collections module is not part of v1.7.0 and earlier. Enable it in **Settings** &rarr; **Admin settings (instance)** &rarr; **Modules**, see [Additional Modules](./modules#manage-modules).
+:::
+
+The optional **collections** module groups articles and boxes of one inventory, wherever they are stored, for example "Power tools" or "Camping gear". A collection has a name, a description and an optional cover image. An entry can be in any number of collections, and putting it into one doesn't move it.
+
+## Working with collections
+
+- Open **Collections** in the sidebar to see the collections of the selected inventory. Every member of the inventory sees all of them.
+- Create one with **New collection**. You become its owner.
+- On a collection's page, pick an article or box and click **Add**, or remove an entry from the list. Each entry shows where it is stored.
+- Article and box pages get a **Collections** card. Use it to put the entry into a collection of its inventory or take it out.
+- The cover image can be a JPEG or PNG file, with the same size limit as entry photos.
+- Deleting a collection keeps its entries.
+
+A collection belongs to one inventory. An entry that is moved to another inventory drops out of the collections of its old inventory.
+
+## Owner and editing
+
+Under **Owner and editing** the owner chooses **Who can edit**:
+
+| Setting | Who can change name, description and cover, and add or remove entries |
+| --- | --- |
+| **All members of the inventory** (default) | Every member of the inventory |
+| **Only the owner** | Only the owner; the others can only look at it |
+
+In both modes only the owner can change this setting, pass the collection on to another member with **Pass on to**, or delete it.
+
+If the owner leaves the inventory or their account is deleted, the collection has no owner any more. A shared collection keeps working; any member can click **Take over** to become its owner, for example to delete it.
+
+## API
+
+The module serves collections below `/api/collections/`, for browser sessions and [API keys](./externalAPI):
+
+| Endpoint | Methods | Purpose |
+| --- | --- | --- |
+| `/api/collections/` | `GET`, `POST` | List collections (`?inventory=<uuid>`, or `?entry=<uuid>` for the collections of the entry's inventory, each with `has_entry`); create one with `inventory` and `name` |
+| `/api/collections/<uuid>/` | `GET`, `PUT`, `PATCH`, `DELETE` | One collection with its entries and where they are |
+| `/api/collections/<uuid>/entries/` | `POST` | Add entries: `{"entries": ["<entry uuid>", ...]}` |
+| `/api/collections/<uuid>/entries/<entry uuid>/` | `DELETE` | Remove an entry |
+| `/api/collections/<uuid>/transfer/` | `POST` | Pass it on: `{"owner": "<user uuid>"}` |
+| `/api/collections/<uuid>/take-over/` | `POST` | Take over a collection without an owner |
+| `/api/collections/<uuid>/cover/` | `GET`, `PUT`, `DELETE` | The cover image (multipart field `cover`) |
+
+Errors carry a `code`, for example `collection_owner_only` or `collection_read_only`.
+
+A public view of collections, for lending or selling things, will follow in a later version.
