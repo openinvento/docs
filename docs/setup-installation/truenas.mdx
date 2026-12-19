@@ -1,0 +1,70 @@
+---
+sidebar_position: 1.45
+---
+
+# TrueNAS SCALE
+
+TrueNAS SCALE can run OpenInvento as a Custom App using its Docker Compose
+YAML editor. The container listens on port `80`; this example publishes it on
+host port `8080` and stores app data in a dataset mounted at `/data`.
+
+## Prepare a dataset
+
+Create or choose a dataset for the app's persistent data, for example
+`/mnt/tank/apps/openinvento`. Use a dataset on a pool with enough free space
+and include it in your backup plan. The exact pool name varies by system.
+
+## Install with Custom App YAML
+
+1. In TrueNAS, open **Apps → Discover Apps** and choose **Custom App**.
+2. In the Custom App window, open the menu and choose **Install via YAML**
+   (some releases expose the YAML editor from the Custom App workflow).
+3. Enter `openinvento` as the application name.
+4. Paste the Compose YAML below into the editor.
+5. Replace `YOUR_TRUENAS_IP`, `REPLACE_WITH_A_LONG_RANDOM_SECRET`, and
+   `REPLACE_WITH_A_STRONG_PASSWORD`. These are placeholders, not real secrets.
+   Generate the secret with `openssl rand -hex 32`.
+6. Replace `/mnt/tank/apps/openinvento` with your actual dataset path. Save
+   and deploy the app.
+7. Open the URL set in `APP_URL` and log in with the initial administrator
+   credentials. Change the password when prompted.
+
+```yaml title="OpenInvento Custom App"
+services:
+  openinvento:
+    image: ghcr.io/openinvento/openinvento:latest
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      APP_URL: "http://YOUR_TRUENAS_IP:8080"
+      # Optional comma-separated additional origins; APP_URL remains primary.
+      APP_URLS: ""
+      SECRET_KEY: "REPLACE_WITH_A_LONG_RANDOM_SECRET"
+      DATA_DIRECTORY: /data
+      INIT_ADMIN_USERNAME: admin
+      INIT_ADMIN_PASSWORD: "REPLACE_WITH_A_STRONG_PASSWORD"
+      CREATE_INIT_ADMIN: "true"
+      ENABLE_SIGNUP: "false"
+    volumes:
+      - /mnt/tank/apps/openinvento:/data
+```
+
+## Set `APP_URL` correctly
+
+Set `APP_URL` to the exact browser origin, including the scheme and any
+non-default port. For example, direct access through the mapping above is
+`http://192.168.1.30:8080`. If you use a reverse proxy, set it to the external
+HTTPS URL users open. A mismatch causes CSRF checks to fail. `APP_URLS` is an
+optional comma-separated list for additional browser origins; keep `APP_URL`
+as the primary URL.
+
+## Updates and troubleshooting
+
+The example uses the `latest` image tag. Before updating, back up the dataset,
+then update/redeploy the Custom App while preserving the `/data` mapping and
+environment settings. If the UI is unavailable, check the app logs first and
+confirm that the chosen host port is not already in use. TrueNAS validates
+basic YAML syntax but does not check every application setting before
+deployment; see the [TrueNAS Custom App guide](https://apps.truenas.com/managing-apps/installing-custom-apps/)
+for current interface details.

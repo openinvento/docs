@@ -1,0 +1,53 @@
+---
+sidebar_position: 1.3
+---
+
+# Unraid
+
+OpenInvento can run as an Unraid Docker container using the Container v2
+template. The template maps host port `8080` to container port `80` and stores
+persistent data under `/mnt/user/appdata/openinvento`.
+
+## Install the template manually
+
+Until the template is listed in Unraid Community Apps, install it as a user
+template:
+
+1. Download [`openinvento.xml`](https://raw.githubusercontent.com/openinvento/openinvento/main/deploy/unraid/openinvento.xml).
+2. Copy the file to
+   `/boot/config/plugins/dockerMan/templates-user/openinvento.xml` on the
+   Unraid server. You can transfer it with a file share, SSH, or the Unraid
+   terminal.
+3. In Unraid, open **Docker → Add Container**, then choose the **User
+   Templates** section and select **OpenInvento**.
+4. Set **APP_URL** to the address you will use in your browser. Set a long
+   random **SECRET_KEY** and a strong **INIT_ADMIN_PASSWORD**; the template
+   masks both values. Replace the visible `REPLACE_...` placeholders.
+5. Confirm the host path for **Application data** is persistent, apply the
+   template, and open the Web UI.
+
+You can change the host port from `8080` if it is already in use, but update
+`APP_URL` to match that new port. Keep the container target port at `80` and
+the data container path at `/data`.
+
+## Set `APP_URL` correctly
+
+`APP_URL` must exactly match the origin users open in their browser, including
+the scheme and any non-default port. For example, direct access on the default
+mapping is `http://192.168.1.20:8080`. If using a reverse proxy, set it to the
+proxy's external URL, such as `https://inventory.example.com`. A mismatch
+causes CSRF checks to fail. Keep `APP_URL` as the primary origin and use
+`APP_URLS` for any additional comma-separated browser origins.
+
+## Data, updates, and catalog listing
+
+The host directory `/mnt/user/appdata/openinvento` contains the app database
+and uploaded files. Back it up before replacing the container or moving to a
+new host. To update, pull the new image and recreate the container while
+keeping this path and all environment settings.
+
+The template is available in this repository at
+[`deploy/unraid/openinvento.xml`](https://github.com/openinvento/openinvento/blob/main/deploy/unraid/openinvento.xml).
+The separate [Unraid templates repository](https://github.com/openinvento/unraid-templates)
+and Community Apps listing are maintained separately; a Community Apps catalog
+submission is not required for this manual template installation.
