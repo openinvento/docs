@@ -4,15 +4,15 @@ title: OpenInvento vs other alternatives
 description: An honest comparison of self-hosted inventory tools, and what changes when you move from Homebox to OpenInvento.
 ---
 
-# OpenInvento vs Homebox, InvenTree, Snipe-IT and Grocy
+# OpenInvento vs Homebox, InvenTree, Snipe-IT, Grocy and Shelf
 
 ## Where Homebox stops
 
-Homebox stores everything as one kind of record: a name, a location, a quantity, some tags and a description. That flat model is why the tool is easy to learn, and it is also the ceiling.
+Homebox is easy to learn, and since v0.26 items and locations share one "entity" model, much like OpenInvento's entries. Its built-in purchase, warranty and sold fields cover a lot of what a home inventory needs. Where it stops is everything beyond those fixed fields.
 
 The symptoms are easy to recognise:
 
-- Every item type gets the same form. Homebox custom fields are text only; its own documentation still lists integer, boolean and timestamp fields as future work.
+- Every item type gets the same form. In the interface, Homebox custom fields are still text only. The database has number, boolean and time types since v0.24, but they can't be chosen yet.
 - Templates pre-fill default values, but they do not define a schema. Nothing stops a field from being empty or containing "12 Stück" in a text box.
 - Quantity is a number you maintain by hand. There is no minimum and no warning when stock gets low.
 - Nothing records that a drill is at a neighbour's house, or since when.
@@ -53,13 +53,17 @@ Any date field can be marked as reminder-enabled. OpenInvento then notifies the 
 
 Homebox only notifies for its maintenance schedules. If the date that matters to you is not a maintenance event, you are on your own.
 
+In fairness: Homebox sends its reminders to email, ntfy, Matrix, Gotify, Telegram and many other services. OpenInvento's notifications currently appear only inside the app, so somebody has to open it to see them.
+
 → [Scheduled notifications](./openinvento/scheduled-notifications)
 
 ### A public page for every entry
 
-An entry can be published with one switch. The public page shows its name, photo, description and, if you want, a contact form. No account, no login, no access to the rest of your inventory. Printed QR labels point at that page.
+An entry can be published with one switch. The public page shows, as you choose, its name, its photo and a note from you, plus a contact form. No account, no login, no access to the rest of your inventory. Printed QR labels point at that page.
 
 This is the lost-and-found feature that shared spaces actually need. A box left in a seminar room, a drill borrowed by a visitor, a jacket in the workshop: whoever finds it scans the label, sees what it is and sends a message that arrives as a notification in your instance. The form is rate limited and separate from your user accounts.
+
+Shelf has a similar "contact owner" form for scanned tags, but it shows nothing about the asset. The other tools send a scan without an account to the login page.
 
 → [Barcodes and labels](./openinvento/barcodes-and-labels)
 
@@ -67,7 +71,7 @@ This is the lost-and-found feature that shared spaces actually need. A box left 
 
 OpenInvento supports OIDC single sign-on. With group sync enabled, the groups claim from your provider is mapped to inventories, so a new member of the "workshop" group gets access to the workshop inventory on first login and loses it when the group membership goes away. Accounts are provisioned from the claim set, not created by hand.
 
-Homebox also supports OIDC. It does not map provider groups to collections, so membership is still managed inside Homebox.
+Homebox also supports OIDC and can limit sign-in to members of allowed groups. It does not map provider groups to collections, so membership is still managed inside Homebox.
 
 → [Single sign-on](./setup-installation/single-sign-on) and [Group mapping](./setup-installation/single-sign-on-groups)
 
@@ -87,48 +91,53 @@ Homebox also supports OIDC. It does not map provider groups to collections, so m
 
 Checked against each project's documentation in December 2026. Links to the sources are below the table.
 
-| | OpenInvento | Homebox | InvenTree | Snipe-IT | Grocy |
-| --- | --- | --- | --- | --- | --- |
-| Data model | Flexible entries model | One flat item record | Parts, stock items, categories | Assets, models, consumables | Products and stock |
-| Typed fields per category | Yes, six field types | Text only | Yes, part parameters | Yes, per asset model | Yes, user fields |
-| Nested locations | Yes | Yes | Yes | Yes | Yes |
-| Quantity tracking | Yes, per entry | Quantity field | Yes, detailed | Assets are single units | Yes |
-| Low stock warning | Yes, in-app | No, quantity only | Yes | Consumables only | Yes |
-| Lending with due date | Yes | No | No | Yes, check-in and check-out | No |
-| Reminders on dates | Any date field | Maintenance only | Limited | Warranty and licence alerts | Expiry dates |
-| Public page and contact form | Yes, per entry | No | No | No | No |
-| Add by barcode | EAN, UPC, ISBN, PZN | EAN lookup | Yes | Yes | EAN via Open Food Facts |
-| Label printing | PDF sheets | Template designer | Yes | QR labels | Grocycode labels |
-| SSO | OIDC with group mapping | OIDC | OIDC and SAML | SAML, LDAP | No |
-| REST API | Yes, API keys | Yes | Yes | Yes | Yes |
-| Plugin or module system | Yes | No | Yes | No | Limited |
-| Prometheus metrics | Yes | No | No | No | No |
+| | OpenInvento | Homebox | InvenTree | Snipe-IT | Grocy | Shelf |
+| --- | --- | --- | --- | --- | --- | --- |
+| Data model | Flexible entries model | Entities (items and locations) | Parts, stock items, categories | Assets, models, consumables | Products and stock | Assets, kits, consumables |
+| Typed fields per category | Yes, six field types | Text only in the interface | Yes, part parameters | Yes, per asset model | Yes, user fields | Yes, seven field types |
+| Nested locations | Yes | Yes | Yes | Yes | Yes | Yes |
+| Quantity tracking | Yes, per entry | Quantity field | Yes, detailed | Assets are single units | Yes | Consumables only |
+| Low stock warning | Yes, in-app | No, quantity only | Yes | Consumables only | Yes | Consumables only |
+| Lending with due date | Yes | No | No | Yes, check-in and check-out | No | Yes, bookings with calendar |
+| Reminders on dates | Any date field | Maintenance only | Limited | Warranty and licence alerts | Expiry dates | Any asset |
+| Notifications outside the app | No, in-app only | Maintenance reminders to many services | Email, more through plugins | Email, Slack, Teams, webhooks | No | Email, push to its app |
+| Change history per item | No | No | Yes, stock tracking | Yes | Stock journal | Yes |
+| Purchase price and value | Only as custom fields | Yes, purchase and sale | Yes, pricing | Yes, with depreciation | Price per purchase | Asset value |
+| Public page and contact form | Yes, per entry | No | No | No | No | Contact form only |
+| Add by barcode | EAN, UPC, ISBN, PZN | EAN lookup | Yes | Yes | EAN via Open Food Facts | Barcodes as paid add-on, no product lookup |
+| Label printing | PDF sheets | Label sheets, external label service | Yes | QR labels | Grocycode labels | QR codes as download, printed tags to buy |
+| SSO | OIDC with group mapping | OIDC with allowed groups | OIDC and SAML | SAML, LDAP | LDAP, reverse proxy | SAML, paid |
+| REST API | Yes, API keys | Yes | Yes | Yes | Yes | No public API |
+| Plugin or module system | Yes | No | Yes | No | Limited | No |
+| Prometheus metrics | Yes | No | No | No | No | No |
 
-Sources: [Homebox docs](https://homebox.software/en/), [InvenTree docs](https://docs.inventree.org/en/stable/), [Snipe-IT features](https://snipeitapp.com/product), [Grocy](https://grocy.info/).
+Sources: [Homebox docs](https://homebox.software/en/), [InvenTree docs](https://docs.inventree.org/en/stable/), [Snipe-IT features](https://snipeitapp.com/product), [Grocy](https://grocy.info/), [Shelf](https://www.shelf.nu/features).
 
 ## Moving from Homebox
 
-There is no one-click button, and anybody who tells you otherwise has not tried it. The move is still straightforward because Homebox exports everything you need.
+Since v1.7.0, OpenInvento imports a Homebox collection directly. It reads the data through the Homebox API, so it needs Homebox v0.26 or later.
 
-1. **Export your data.** Use the CSV export in Homebox and keep the JSON export as a backup. Download the attachments directory from your Homebox data volume.
-2. **Move the structure first.** Homebox locations become OpenInvento locations, keeping the nesting. Create your categories and decide which custom fields become typed category fields.
-3. **Import the items.** Create the articles, then the entries with location and quantity. For anything beyond a few dozen records, use the API rather than the UI.
-4. **Reprint labels.** The old QR codes point at Homebox URLs. Print new sheets from OpenInvento and put them over the old ones.
+1. **Create an API token in Homebox.**
+2. **Import.** In OpenInvento, open **Inventory Settings** → **Manage inventory data**, choose Homebox as the source and enter the Homebox URL and the token. The entries are added to the current inventory; existing entries are not changed. Importing into a new, empty inventory keeps things easy to check.
+3. **Tidy up.** Create categories and move the imported fields to them where they belong, and set minimum quantities and reminders.
+4. **Reprint labels.** The old QR codes point at Homebox URLs. Print new labels from OpenInvento and put them over the old ones.
 5. **Invite people last.** Set up OIDC group mapping or local accounts after the data is in place, so nobody works in a half-migrated instance.
 
-What maps cleanly:
+What the import takes over:
 
 | Homebox | OpenInvento |
 | --- | --- |
-| Location tree | Locations, same nesting |
-| Item | Article plus one entry per location |
-| Quantity | Entry quantity and minimum quantity |
-| Custom fields | Category fields, now typed |
-| Tags | Tags |
-| Attachments | Attachments |
-| Users and collections | Inventory members, or OIDC group mapping |
+| Locations, nested | Areas, same nesting |
+| Items | Articles |
+| Asset ID | Identifier |
+| Quantity, description | Quantity, description |
+| Custom fields | Global fields of the same type (text, number, boolean, date) |
+| Manufacturer, purchase date | Global fields |
+| Primary photo and attachments of items | Image and attachments |
 
-What needs a decision: text custom fields that mix units ("2 kg", "3 boxes") have to become number fields with the unit in the label. Maintenance schedules in Homebox have no direct equivalent, so convert them into date fields with reminders, which is the more useful model anyway.
+What it doesn't take over: tags (OpenInvento has no tags yet), maintenance entries, model and serial number, purchase price, warranty and sold details, attachments of locations, users and collections. Keep the Homebox export as a backup until you've checked the result.
+
+What needs a decision: text custom fields that mix units ("2 kg", "3 boxes") are better as number fields with the unit in the label. Maintenance schedules have no direct equivalent; a date field with a reminder covers the next due date.
 
 ## Try it before you commit
 

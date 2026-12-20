@@ -1,0 +1,92 @@
+---
+sidebar_position: 1.4
+---
+
+# Umbrel
+
+OpenInvento can run directly on Umbrel with Docker Compose, or be installed
+from an Umbrel community app store after the store repository contains the app
+template. An official Umbrel App Store submission is not required to use a
+community store.
+
+## Install with Docker Compose
+
+This direct install does not use Umbrel's app proxy. It exposes the app on
+host port `8080`.
+
+1. Enable SSH access to your Umbrel and connect to it.
+2. Create a directory such as `~/apps/openinvento`, then create
+   `docker-compose.yml` and `.env` there using the examples below.
+3. Set `APP_URL` to the URL you will open from your browser. Set a long random
+   `SECRET_KEY` and a strong initial administrator password. Replace both
+   `REPLACE_...` placeholders before starting.
+4. Run `docker compose up -d`, then open `APP_URL` and sign in.
+
+```yaml title="docker-compose.yml"
+services:
+  openinvento:
+    image: ghcr.io/openinvento/openinvento:${OPENINVENTO_VERSION:-latest}
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      APP_URL: ${APP_URL}
+      SECRET_KEY: ${SECRET_KEY}
+      DATA_DIRECTORY: /data
+      INIT_ADMIN_USERNAME: ${INIT_ADMIN_USERNAME:-admin}
+      INIT_ADMIN_PASSWORD: ${INIT_ADMIN_PASSWORD}
+      CREATE_INIT_ADMIN: ${CREATE_INIT_ADMIN:-true}
+      ENABLE_SIGNUP: ${ENABLE_SIGNUP:-false}
+    volumes:
+      - ${APP_DATA_DIR:-./data}:/data
+```
+
+```dotenv title=".env"
+OPENINVENTO_VERSION=latest
+APP_URL=http://UMBREL_IP:8080
+SECRET_KEY=REPLACE_WITH_A_LONG_RANDOM_SECRET
+INIT_ADMIN_USERNAME=admin
+INIT_ADMIN_PASSWORD=REPLACE_WITH_A_STRONG_PASSWORD
+CREATE_INIT_ADMIN=true
+ENABLE_SIGNUP=false
+```
+
+Replace `UMBREL_IP` with your Umbrel's actual IP address. Generate a secret
+with `openssl rand -hex 32`. Keep the `.env` file private and back up the
+mounted data directory.
+
+## Install from a community app store
+
+Once OpenInvento is present in the community store repository:
+
+1. In Umbrel, open **App Store → Community App Stores** (or the store settings
+   menu in your umbrelOS version) and add
+   `https://github.com/openinvento/umbrel-community-store`.
+2. Open that store, select **OpenInvento**, and install it.
+3. Configure the required `APP_URL`, `SECRET_KEY`, and initial admin
+   credentials in the app's Compose configuration if the store template asks
+   you to provide them. Do not keep placeholder values.
+4. Open OpenInvento through Umbrel and make sure its configured URL matches
+   the browser origin.
+
+The store repository is separate from the app source repository. If the app is
+not listed in the community store yet, use the direct Compose method above.
+No submission to the official Umbrel App Store is needed for a community-store
+install.
+
+## Set `APP_URL` correctly
+
+`APP_URL` must match the origin visible in the browser when you open
+OpenInvento, including `http://` or `https://` and any non-default port. For
+the direct Compose example, use `http://UMBREL_IP:8080`. For the community app
+proxy, use the origin Umbrel presents for the app. Do not include an app path
+or trailing route. A mismatch causes CSRF checks to fail. To trust more than
+one browser origin, keep `APP_URL` as the primary origin and put additional
+origins in `APP_URLS` as a comma-separated list.
+
+## Versions and data
+
+The Compose example follows `latest`; set `OPENINVENTO_VERSION` to a published
+tag such as `v1.7.0` to pin it. The app proxy template in the source repo pins
+the OpenInvento release version and is updated as new releases are published.
+Keep `/data` on persistent storage and back it up before updates.

@@ -1,0 +1,60 @@
+---
+sidebar_position: 1.5
+---
+
+# IPv4 and IPv6
+
+From the release after v1.7.0, the OpenInvento container serves clients over IPv4 and IPv6.
+
+---
+
+## How the Container Listens
+
+- The bundled nginx listens on port 80 for IPv4 and, if the environment supports it, for IPv6. If the environment has no IPv6, the container starts with IPv4 only and logs a warning.
+- The application server (gunicorn) listens on the loopback of the container only, on `127.0.0.1:8000` and `[::1]:8000`. Only nginx on port 80 is reachable from the network.
+
+:::warning[Breaking change after v1.7.0]
+Earlier versions bound the application server to `0.0.0.0:8000`, so other containers could reach it on port 8000. This no longer works. Send requests to port 80 of the container instead, for example from a reverse proxy in another container.
+:::
+
+---
+
+## Publishing the Port for IPv6
+
+The container network needs IPv6 before IPv6 clients can reach the container. See the documentation of your container engine for how to enable it.
+
+Publish the port with the IPv6 wildcard `[::]`. With Podman, this serves IPv4 and IPv6 clients on the host. Container engines differ here, so test the port mapping with your own engine.
+
+```yaml title="docker-compose.yml"
+services:
+  openinvento:
+    ports:
+      - "[::]:8080:80"
+    environment:
+      TRUSTED_PROXY_IPS: 127.0.0.1,::1,2001:db8::/32
+```
+
+The same with `docker run`:
+
+```bash
+docker run -d --name openinvento \
+  -p "[::]:8080:80" \
+  -e APP_URL=https://inventory.example.com \
+  -e TRUSTED_PROXY_IPS="127.0.0.1,::1,2001:db8::/32" \
+  -v openinvento-data:/data \
+  ghcr.io/openinvento/openinvento:latest
+```
+
+The examples show only the settings that matter for IPv6. Add the other settings from [Docker Installation](./docker). `2001:db8::/32` is a documentation prefix: replace it with the network of your reverse proxy. See [Configure Trusted Proxies](../security/ratelimits#configure-trusted-proxies) for the accepted syntax.
+
+---
+
+## Rate Limits for IPv6 Clients
+
+An IPv6 client can choose from the many addresses of its `/64` network, so a limit per address would not limit it. OpenInvento therefore counts IPv6 clients per `/64` network, and several clients inside one `/64` share one limit. IPv4 clients are still counted per address. See [Rate Limiting and Trusted Proxies](../security/ratelimits#ipv6-clients).
+
+---
+
+## Health Check
+
+The image has a built-in health check. It reaches the application over IPv4 or IPv6 but does not test both. See [Built-in Container Health Check](../openinvento/health-check#built-in-container-health-check).

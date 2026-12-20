@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 120" font-family="sans-serif" font-size="11">
+  <title>Side by side layout: QR code across narrow tape, identifier beside it in two lines</title>
+  <rect x="20" y="20" width="180" height="62" rx="4" fill="#fde68a" stroke="#92400e"/>
+  <rect x="30" y="25" width="52" height="52" fill="none" stroke="#111" stroke-width="2"/>
+  <rect x="34" y="29" width="12" height="12" fill="#111"/>
+  <rect x="66" y="29" width="12" height="12" fill="#111"/>
+  <rect x="34" y="61" width="12" height="12" fill="#111"/>
+  <text x="138" y="47" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="22" fill="#111">G65J</text>
+  <text x="138" y="73" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="22" fill="#111">JKS</text>
+  <line x1="20" y1="97" x2="200" y2="97" stroke="#555" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text x="110" y="112" text-anchor="middle" fill="#555">about 25 mm on 12 mm tape</text>
+  <line x1="215" y1="20" x2="215" y2="82" stroke="#555" marker-start="url(#a)" marker-end="url(#a)"/>
+  <text transform="translate(232 51) rotate(-90)" text-anchor="middle" fill="#555">12 mm</text>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#555"/></marker></defs>
+</svg>
