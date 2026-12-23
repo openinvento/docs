@@ -399,7 +399,7 @@ Before label codes, the PDF always contained the identifier. Send `"content": "i
 Renders [tape labels](./barcodes-and-labels#tape-labels-for-label-printers) as PNG images in printer dots. The tapes and the layouts that fit on each come from:
 
 ```http
-GET /api/codes/label/options/
+GET /api/codes/label-printer/options/
 ```
 ```json
 {
@@ -416,7 +416,7 @@ GET /api/codes/label/options/
 A tape's ID names the tape, its width and the printer's resolution. Then render the labels:
 
 ```http
-POST /api/codes/label/
+POST /api/codes/label-printer/
 ```
 ```json
 {
