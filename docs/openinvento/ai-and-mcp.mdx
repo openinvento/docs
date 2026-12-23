@@ -1,0 +1,29 @@
+---
+sidebar_position: 8
+title: AI chat and MCP
+description: Use OpenInvento's built-in AI chat and quick creation, or connect an external AI client through MCP.
+---
+
+# AI chat and MCP
+
+OpenInvento offers AI features for working with inventory data. You can use the built-in AI chat, create a draft entry from a description, or connect a compatible external AI client through the Model Context Protocol (MCP).
+
+## Built-in AI chat
+
+The inbuilt chat can access OpenInvento through MCP tools. Ask questions about your inventory and use the supported tools to work with its data. Access follows the permissions and capabilities provided to the connected AI; review actions and results in the app.
+
+## Quick creation
+
+AI quick creation helps start a new entry from a natural-language description. It generates a proposed entry to reduce manual form entry. Check the generated values, fill in anything missing, and save when the details are right.
+
+## Connect an external AI client
+
+OpenInvento provides an MCP server for compatible external AI clients. Configure the client to connect to your OpenInvento instance using the MCP connection details shown in the app or the instance configuration. The client can then use the inventory tools made available through MCP.
+
+Only connect clients you trust. An AI client may read or change inventory data through the tools it is allowed to use. Check the tool permissions and review proposed changes before applying them.
+
+## Configuration
+
+Enable the AI module in the instance settings first. Then, in each inventory's **Inventory Settings**, enable the feature you want to use: **AI Assistant** for the built-in chat and quick creation, or **MCP** for external AI clients. Features must be enabled separately for each inventory.
+
+Configure the AI provider and model in the instance settings for AI Assistant. Use the MCP connection details provided by the instance when configuring an external client.

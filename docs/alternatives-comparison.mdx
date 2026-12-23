@@ -23,6 +23,18 @@ None of this makes Homebox a bad tool. It makes it a box labeller with a databas
 
 ## What OpenInvento adds
 
+### AI chat and MCP access
+
+OpenInvento includes an AI chat that can work with your inventory through the Model Context Protocol (MCP). You can ask questions about your data and use supported actions from the chat. The AI connection is configured for your instance, keeping the feature close to the inventory it helps manage.
+
+The MCP server also lets external AI clients connect to OpenInvento, so you can use your preferred assistant while granting it access to the inventory tools exposed by the server.
+
+### Quick creation with AI
+
+AI quick creation turns a short description into a proposed inventory entry, reducing the amount of form filling needed to add something. Review the generated details and adjust them before saving, so the resulting entry fits your inventory.
+
+→ [AI and MCP](./openinvento/ai-and-mcp)
+
 ### Fields that match the things you own
 
 Categories in OpenInvento carry their own fields, and each field has a type: text, number, boolean, date, barcode or a fixed list of choices. A camera can require a mount, a sensor size and a purchase date. A cable can require a connector and a length in metres. A plant can have a watering interval and a last-repotting date.
@@ -79,6 +91,9 @@ Homebox also supports OIDC and can limit sign-in to members of allowed groups. I
 
 - **Barcode import from real product data.** Scan an EAN, UPC, ISBN or PZN and OpenInvento fills in name, description, manufacturer and photo from product databases. Check digits are validated, and one scan can match entries across several inventories.
 - **Vision AI capture.** Photograph a shelf and let a vision model propose entries. Works with hosted models or a local Ollama instance.
+- **Inbuilt AI chat with MCP access.** Ask an AI about inventory data and use supported inventory actions in the chat.
+- **AI quick creation.** Turn a description into a proposed entry and review it before saving.
+- **MCP server for external AIs.** Connect compatible AI clients to OpenInvento's inventory tools.
 - **PDF label sheets.** Generate ready-to-print sheets for standard label formats, with the QR code already pointing at the right entry.
 - **Drag and drop with touch support.** Move entries between locations on a desktop or on a tablet in the workshop.
 - **REST API with API keys.** Everything the UI does is available to scripts and integrations.
@@ -108,6 +123,9 @@ Checked against each project's documentation in December 2026. Links to the sour
 | Label printing | PDF sheets | Label sheets, external label service | Yes | QR labels | Grocycode labels | QR codes as download, printed tags to buy |
 | SSO | OIDC with group mapping | OIDC with allowed groups | OIDC and SAML | SAML, LDAP | LDAP, reverse proxy | SAML, paid |
 | REST API | Yes, API keys | Yes | Yes | Yes | Yes | No public API |
+| AI chat with inventory access | Yes, built-in | No | No | No | No | No |
+| AI-assisted entry creation | Yes, quick creation | No | No | No | No | No |
+| MCP server for external AI clients | Yes | No | No | No | No | No |
 | Plugin or module system | Yes | No | Yes | No | Limited | No |
 | Prometheus metrics | Yes | No | No | No | No | No |
 
