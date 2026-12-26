@@ -2,20 +2,59 @@
 sidebar_position: 10
 ---
 
-# Smart article import - Third party integrations
-You can import articles from third-party sources using the OpenInvento smart import feature. There are providers available for barcode lookup and vision AI detection.
+# Third-party providers and smart import
 
-## Configuring third party providers
-Open Inventory Settings > Third Party Integrations to configure the providers. You can enable or disable each provider and set the API key and other settings for each provider.
+Providers are external services that OpenInvento uses to look up barcodes, to recognize items in photos and for its [AI features](./ai-and-mcp). You set them up separately for each inventory.
+
+## Set up a provider
+
+1. Open **Inventory Settings** &rarr; **Third-party providers**.
+2. Choose a provider configuration. It combines the service and what it is used for.
+3. Enter a name and, if the form asks for them, an API key and a model.
+4. Select **Add provider**.
+
+To change a provider, remove it and add it again. If AI Chat or AI Quick Creation used it, choose the new one in their settings.
+
+API keys are stored encrypted with a key derived from [`SECRET_KEY`](../security/secret-key). If you change `SECRET_KEY`, add your providers again.
 
 ## Supported providers
 
 ### Barcode lookup
-- OpenFoodFacts (No API key required)
+
+Used by the [barcode import](#barcode-import). No API key is needed.
+
+| Provider | Finds |
+| :--- | :--- |
+| Open Food Facts | Food and other products by their barcode |
+| Open Library | Books by their ISBN |
+
+### Object detection LLM
+
+Used by the [magic article import](#magic-article-import).
+
+| Provider | API key | Default model |
+| :--- | :---: | :--- |
+| Google Gemini | required | `gemini-3.5-flash-lite` |
+| OpenAI | required | `gpt-4.1-mini` |
+| Ollama | none | none, enter a model that can read images, for example `llava` |
+
+### LLM
+
+Used by [AI Chat and AI Quick Creation](./ai-and-mcp).
+
+| Provider | API key | Default model |
+| :--- | :---: | :--- |
+| Google Gemini | required | `gemini-3.5-flash-lite` |
+| OpenAI | required | `gpt-4.1-mini` |
+| Ollama | none | none, enter the model you want to use |
+
+### Ollama server address
+
+The address of the Ollama server is set for the whole instance with the `OLLAMA_API_URL` environment variable. Use the base address without a path, for example `http://ollama:11434`. The default is `http://localhost:11434`, which inside a container means the OpenInvento container itself.
 
 ## Barcode import
 
-Open the **+** button at the bottom right and choose **Create article from barcode**. Scan product barcodes with the camera, or with a barcode scanner in keyboard mode in the field below it. You can also type a code and press Enter.
+Open the **+** button at the bottom right and choose **Create article from barcode**. Choose the barcode lookup provider; if you have added only one, it is already selected. Scan product barcodes with the camera, or with a barcode scanner in keyboard mode in the field below it. You can also type a code and press Enter.
 
 For each code, the barcode lookup provider fills in the product name, and you can add it as an article. The scanned code is stored as the article's [product barcode](./barcodes-and-labels#product-barcodes), so scanning the package later finds the article.
 
@@ -25,6 +64,8 @@ Options, saved in your browser:
 - **Add unknown products** (on): products the provider doesn't know, or knows without a name, can be added with a name you type in. Off: they only show an error.
 - **Show existing articles** (on): shows which articles of this inventory already have the scanned barcode, so you don't add the same product twice by accident.
 
-### Vision AI detection
-- Google Gemini API (API key required)
-- Ollama local model (No API key required, set `OLLAMA_API_URL` as env variable!)
+## Magic article import
+
+Open the **+** button at the bottom right and choose **Magic article import**. Choose the object detection provider, then take a photo or choose a JPEG or PNG image of up to 4 MB. The provider suggests an article for each item it recognizes. Review names, quantities and descriptions, remove what you don't want and create the articles.
+
+The photo is sent to the provider. With Google Gemini or OpenAI, it leaves your server.
