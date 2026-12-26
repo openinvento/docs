@@ -22,13 +22,23 @@ The import needs **HomeBox v0.26 or newer**, which introduced the entity API it 
 
 The import runs in one go. When it's done, the page shows how many entries were imported. The token is not stored; the fields are cleared after the import.
 
+:::warning[Large imports]
+If the import takes more than 60 seconds, the bundled nginx answers with an error (504 Gateway Timeout), but the import keeps running. Its entries appear all at once when it finishes. Before you try again, wait at least 10 minutes and check that none of them have arrived, or you may import everything twice.
+:::
+
 If anything goes wrong, nothing is imported and the page shows the reason, for example:
 
 - **HomeBox rejected the API token.** The key is wrong, revoked or expired.
-- **HomeBox v0.26 or newer is required.** The HomeBox instance is too old, or the URL doesn't point to HomeBox.
+- **HomeBox entity tree endpoint was not found. HomeBox v0.26 or newer is required.** The HomeBox instance is too old, or the URL doesn't point to HomeBox.
 - **Could not import "…"**: one entry couldn't be saved; the message names it.
 
 The OpenInvento server connects to HomeBox, not your browser. So the HomeBox URL must be reachable from the server, for example from inside its Docker network.
+
+From v1.9.0, the server only connects to some addresses:
+
+- Use `https://` for a HomeBox that is reachable over the internet. `http://` works only if the host resolves to a loopback or private address, for example `192.168.1.10` or a container name on the same Docker network.
+- Redirects are not followed, so enter the final URL.
+- Other special address ranges are refused, for example `100.64.0.0/10`, which Tailscale and NetBird use.
 
 You can also start the import through the [API](./externalAPI) with an API key: `POST /api/inventories/<inventory uuid>/import/` with the body `{"source": "homebox", "credentials": {"base_url": "…", "token": "…"}}`.
 
@@ -99,8 +109,21 @@ Every HomeBox tag of an entry becomes an OpenInvento tag with the same name, on 
 Attachments are imported for articles:
 
 - The **primary photo** becomes the article's image, if it is a JPEG or PNG file.
-- Other files are added as attachments if they are images, PDFs, office documents (`doc`, `docx`, `odt`, `rtf`, `xls`, `xlsx`, `ppt`, `pptx`), text or CSV files, or ZIP archives.
-- Files larger than the server's upload limit are skipped.
+- Other files are added as attachments if they are JPEG or PNG images, PDFs, office documents (`doc`, `docx`, `odt`, `rtf`, `xls`, `xlsx`, `ppt`, `pptx`), text or CSV files, or ZIP archives.
+
+:::warning[Check your attachments first]
+From v1.9.0, one attachment that the import doesn't accept stops the whole import and nothing is imported: a file that is larger than 4 MB, another file type such as WebP, GIF or video, or an external link. Remove or convert such attachments in HomeBox before you import.
+:::
+
+## Limits
+
+From v1.9.0, the import stops if it exceeds one of these limits:
+
+- 5000 locations and items
+- 10 attachments per item, 250 attachments and 64 MB of attachments in total
+- 100 levels of nesting
+- 10 minutes for one import
+- two imports running at the same time on one instance
 
 ## What is not imported
 
