@@ -1,29 +1,90 @@
 ---
 sidebar_position: 8
 title: AI chat and MCP
-description: Use OpenInvento's built-in AI chat and quick creation, or connect an external AI client through MCP.
+description: Set up the built-in AI chat and quick creation, or connect an external AI client through MCP.
 ---
 
 # AI chat and MCP
 
-OpenInvento offers AI features for working with inventory data. You can use the built-in AI chat, create a draft entry from a description, or connect a compatible external AI client through the Model Context Protocol (MCP).
+OpenInvento can work with your inventory through a language model in two ways:
 
-## Built-in AI chat
+- **AI Chat** and **AI Quick Creation** are part of the web app. They use a language model provider that you configure.
+- **MCP** (Model Context Protocol) lets an external AI client read and change your inventory.
 
-The inbuilt chat can access OpenInvento through MCP tools. Ask questions about your inventory and use the supported tools to work with its data. Access follows the permissions and capabilities provided to the connected AI; review actions and results in the app.
+They come from the **AI assistant** and **MCP** modules, which are enabled by default. Instance administrators can disable them under **Settings** &rarr; **Admin settings (instance)** &rarr; **Modules**. The features themselves are switched on per inventory and are off until you turn them on.
 
-## Quick creation
+## AI chat and quick creation
 
-AI quick creation helps start a new entry from a natural-language description. It generates a proposed entry to reduce manual form entry. Check the generated values, fill in anything missing, and save when the details are right.
+### Set up
 
-## Connect an external AI client
+1. Open **Inventory Settings** &rarr; **Third-party providers** and add a provider of the type **LLM**: Google Gemini, OpenAI or Ollama. See [third-party providers](./smart-import-third-party).
+2. Open **Inventory Settings** &rarr; **AI Chat and AI Quick Creation**.
+3. Turn on **Enable AI Chat**, **Enable AI Quick Creation** or both, and choose the provider for each.
 
-OpenInvento provides an MCP server for compatible external AI clients. Configure the client to connect to your OpenInvento instance using the MCP connection details shown in the app or the instance configuration. The client can then use the inventory tools made available through MCP.
+### What you can do
 
-Only connect clients you trust. An AI client may read or change inventory data through the tools it is allowed to use. Check the tool permissions and review proposed changes before applying them.
+- **AI Chat** appears in the sidebar. Ask it where something is or what a box contains. It can also create, change and delete entries.
+- **AI Quick Creation** adds **Quick creation with AI** to the page for new articles. Describe the article, and OpenInvento fills in the name, description, quantity, category and custom fields. Check the values, choose the location and save. Tags, barcodes and the photo are not filled in either. If your browser supports speech recognition, you can dictate the description.
 
-## Configuration
+:::warning[The chat works on your real inventory]
+The language model is instructed to ask before it deletes something, but OpenInvento does not enforce that. Deleting an entry also deletes everything inside it.
+:::
 
-Enable the AI module in the instance settings first. Then, in each inventory's **Inventory Settings**, enable the feature you want to use: **AI Assistant** for the built-in chat and quick creation, or **MCP** for external AI clients. Features must be enabled separately for each inventory.
+### What is sent to the provider
 
-Configure the AI provider and model in the instance settings for AI Assistant. Use the MCP connection details provided by the instance when configuring an external client.
+AI Chat sends your messages and the inventory data it looks up. Quick creation sends your description, the names of your categories and the definitions of your custom fields. With Google Gemini or OpenAI, this data leaves your server. With Ollama, it goes to the server that `OLLAMA_API_URL` points to.
+
+## Connect an external AI client (MCP)
+
+### Create a token
+
+1. Open **Inventory Settings** &rarr; **MCP** and turn on **Enable MCP**.
+2. Under **MCP connection**, enter a name for the token and select **Create token**.
+3. Copy the token. It is shown only once.
+
+**Revoke** removes a token.
+
+:::caution[A token gives full access to the inventory]
+A token belongs to one inventory. Anyone who has it can read, change and delete everything in that inventory; there are no read-only tokens. It stops working when the person who created it is removed from the inventory or their account is deactivated. Use HTTPS, so the token is not sent in clear text.
+:::
+
+### Configure the client
+
+| Setting | Value |
+| :--- | :--- |
+| Transport | Streamable HTTP |
+| URL | `https://<your instance>/api/mcp/server` |
+| Header | `Authorization: Bearer <token>` |
+
+The settings page shows the URL of your instance. To check the connection, list the tools with `curl`:
+
+```bash
+curl https://inventory.example.com/api/mcp/server \
+  -H "Authorization: Bearer $OPENINVENTO_MCP_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+If the server refuses the request, the status code tells why:
+
+| Status | Reason |
+| :---: | :--- |
+| `401` | The token is missing, wrong or revoked, or its creator no longer has access. |
+| `403` | MCP is turned off for this inventory. |
+| `404` | The MCP module is disabled for the instance. |
+
+### Tools
+
+| Tool | What it does |
+| :--- | :--- |
+| `search_entries` | Finds entries by name or description, optionally of one type (`area`, `shelf`, `box`, `article`). Returns 20 results by default, at most 50. |
+| `list_contents` | Lists everything inside an area, shelf or box, including nested entries. Returns 50 entries by default, at most 100, and says when the list was cut off. |
+| `get_entry` | Returns one entry. |
+| `list_categories`, `list_tags` | List the categories and tags of the inventory. |
+| `create_entry` | Creates an area, shelf, box or article. |
+| `create_entries` | Creates up to 50 entries in one call, for example a box together with its contents. |
+| `update_entry` | Changes an entry, for example moves it into another box. |
+| `delete_entry` | Deletes an entry and everything inside it. This cannot be undone. |
+
+Where a tool takes an entry or a parent, pass its UUID or its identifier in uppercase, not the label code. `category` and `tags` take the UUIDs from `list_categories` and `list_tags`; the tools cannot create new categories or tags. Shelves and boxes need a parent.
