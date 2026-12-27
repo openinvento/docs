@@ -1,5 +1,5 @@
 ---
-sidebar_position: 12
+sidebar_position: 1
 ---
 
 # Importing from HomeBox
@@ -40,13 +40,13 @@ From v1.9.0, the server only connects to some addresses:
 - Redirects are not followed, so enter the final URL.
 - Other special address ranges are refused, for example `100.64.0.0/10`, which Tailscale and NetBird use.
 
-You can also start the import through the [API](./externalAPI) with an API key: `POST /api/inventories/<inventory uuid>/import/` with the body `{"source": "homebox", "credentials": {"base_url": "…", "token": "…"}}`.
+You can also start the import through the [API](../openinvento/externalAPI) with an API key: `POST /api/inventories/<inventory uuid>/import/` with the body `{"source": "homebox", "credentials": {"base_url": "…", "token": "…"}}`.
 
 ## How HomeBox data is mapped
 
 ### Locations and items
 
-HomeBox nests locations and items freely. OpenInvento has [fixed rules](./concepts) for which entry type may be placed where, so the import picks the type by position in the tree:
+HomeBox nests locations and items freely. OpenInvento has [fixed rules](../openinvento/concepts) for which entry type may be placed where, so the import picks the type by position in the tree:
 
 | In HomeBox | In OpenInvento |
 | --- | --- |
@@ -65,7 +65,7 @@ The hierarchy is kept: every entry gets the same parent it had in HomeBox.
 | Name | Name (up to 255 characters) |
 | Description | Description (up to 750 characters) |
 | Quantity | Quantity, for articles only. HomeBox allows decimals, OpenInvento counts whole pieces, so the value is rounded down (at least 1). |
-| Asset ID, e.g. `000-042` | Identifier, so it appears on the [labels](./barcodes-and-labels). If no asset ID is set, OpenInvento generates an identifier. If the asset ID is already used in the inventory, for example after a second import, the entry gets a generated identifier and the asset ID is kept in a field called **HomeBox asset ID**. |
+| Asset ID, e.g. `000-042` | Identifier, so it appears on the [labels](../openinvento/barcodes-and-labels). If no asset ID is set, OpenInvento generates an identifier. If the asset ID is already used in the inventory, for example after a second import, the entry gets a generated identifier and the asset ID is kept in a field called **HomeBox asset ID**. |
 
 ### Built-in properties
 
@@ -93,7 +93,7 @@ HomeBox custom fields become inventory-wide fields (not bound to a category). Th
 | Barcode | Barcode |
 | Any other type | Text |
 
-A field with the same name is created only once and shared by all entries. If two HomeBox fields have the same name but different types, the second one gets its own field named after its type, for example **Size (number)**. Empty values are skipped. Imported date fields don't send [notifications](./scheduled-notifications).
+A field with the same name is created only once and shared by all entries. If two HomeBox fields have the same name but different types, the second one gets its own field named after its type, for example **Size (number)**. Empty values are skipped. Imported date fields don't send [notifications](../openinvento/scheduled-notifications).
 
 ### Tags
 
