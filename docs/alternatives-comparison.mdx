@@ -115,27 +115,15 @@ Sources: [Homebox docs](https://homebox.software/en/), [InvenTree docs](https://
 
 ## Moving from Homebox
 
-Since v1.7.0, OpenInvento imports a Homebox collection directly. It reads the data through the Homebox API, so it needs Homebox v0.26 or later.
+Since v1.7.0, OpenInvento imports a Homebox collection directly through the Homebox API, so there is no file to export first. It needs Homebox v0.26 or later. Locations, items, custom fields, attachments and, from v1.8.0, tags come across. Manufacturer, model number, serial number and purchase date become fields. [Importing from HomeBox](./migrating/homebox-import) describes the steps, the mapping, the limits and what stays behind.
 
-1. **Create an API token in Homebox.**
-2. **Import.** In OpenInvento, open **Inventory Settings** → **Manage inventory data**, choose Homebox as the source and enter the Homebox URL and the token. The entries are added to the current inventory; existing entries are not changed. Importing into a new, empty inventory keeps things easy to check.
-3. **Tidy up.** Create categories and move the imported fields to them where they belong, and set minimum quantities and reminders.
-4. **Reprint labels.** The old QR codes point at Homebox URLs. Print new labels from OpenInvento and put them over the old ones.
-5. **Invite people last.** Set up OIDC group mapping or local accounts after the data is in place, so nobody works in a half-migrated instance.
+After the import:
 
-What the import takes over:
+1. **Tidy up.** Create categories and move the imported fields to them where they belong, and set minimum quantities and reminders.
+2. **Reprint labels.** The old QR codes point at Homebox URLs. Print new labels from OpenInvento and put them over the old ones.
+3. **Invite people last.** Set up OIDC group mapping or local accounts after the data is in place, so nobody works in a half-migrated instance.
 
-| Homebox | OpenInvento |
-| --- | --- |
-| Locations, nested | Areas, same nesting |
-| Items | Articles |
-| Asset ID | Identifier |
-| Quantity, description | Quantity, description |
-| Custom fields | Global fields of the same type (text, number, boolean, date) |
-| Manufacturer, purchase date | Global fields |
-| Primary photo and attachments of items | Image and attachments |
-
-What it doesn't take over: tags (OpenInvento has no tags yet), maintenance entries, model and serial number, purchase price, warranty and sold details, attachments of locations, users and collections. Keep the Homebox export as a backup until you've checked the result.
+Keep a Homebox export as a backup until you've checked the result.
 
 What needs a decision: text custom fields that mix units ("2 kg", "3 boxes") are better as number fields with the unit in the label. Maintenance schedules have no direct equivalent; a date field with a reminder covers the next due date.
 
