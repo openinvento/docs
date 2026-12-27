@@ -77,7 +77,7 @@ Instance administrators can download a full archive containing the complete data
 
 Under the hood, this calls the `/api/instance-settings/backup/` endpoint, bundling the entire `DATA_DIRECTORY` into a compressed ZIP file named `openinvento-instance-backup.zip`.
 
-:::caution Admin Privileges Required
+:::caution[Admin Privileges Required]
 The instance backup endpoint is restricted strictly to instance administrators because it archives the entire data store across all inventories.
 :::
 
@@ -126,7 +126,7 @@ Nothing is archived if OpenInvento could not be stopped. If archiving fails, the
 
 This creates a timestamped compressed `.tar.gz` archive of your entire data volume in your current directory.
 
-:::caution Keep the SECRET_KEY with your backups
+:::caution[Keep the SECRET_KEY with your backups]
 The archive contains the data directory, but not your `.env`. Third-party provider API keys are encrypted with the `SECRET_KEY` (see [Secret Key](../security/secret-key)). Store your `.env` (or at least the `SECRET_KEY`) securely next to the backups, and use the same key when you restore, otherwise these API keys cannot be decrypted.
 :::
 
