@@ -35,6 +35,19 @@ Below is the complete reference table of all environment variables supported by 
 | `LOCAL_LOGIN_USERS` | No | `INIT_ADMIN_USERNAME` | Comma-separated break-glass usernames that keep password login when `DISABLE_LOCAL_LOGIN` is enabled. Available from v1.5.0. |
 | `TRUSTED_PROXY_IPS` | No | `127.0.0.1,::1` | Comma-separated addresses or networks (`address` or `address/prefix`, IPv4 and IPv6) of reverse proxies trusted to provide client IP headers. After v1.7.0, host names are no longer accepted and an invalid entry stops the start-up. See [Rate Limiting and Trusted Proxies](../security/ratelimits#configure-trusted-proxies). |
 | `DRF_NUM_PROXIES` | No | `0` | Number of trusted reverse-proxy hops seen by Django REST Framework when determining the client IP for throttling. Use `1` with the bundled nginx. |
+| `DRF_ANON_RATE` | No | `60/minute` | Application request limit for visitors who are not signed in, written as `number/period`, for example `100/hour`. See [Rate Limiting](../security/ratelimits). |
+| `DRF_USER_RATE` | No | `600/minute` | Application request limit for signed-in users. |
+| `DRF_AUTH_RATE` | No | `10/minute` | Application request limit for sign-in, sign-up, password reset and the single sign-on callback. |
+| `ALLOWED_HOSTS` | No | `localhost,127.0.0.1,[::1],testserver` | Comma-separated host names that the application answers to. The hosts of `APP_URL` and `APP_URLS` are always added, so you normally don't need it. Setting it replaces the default list. |
+| `OPENINVENTO_MODULES` | No | `ai_assistant,mcp` | Comma-separated modules that are enabled when the instance starts for the first time: `ai_assistant`, `loans`, `mcp`, `metrics`, `publicpage`. An unknown name stops the start. Later changes have no effect; use the [module settings](../openinvento/modules). |
+| `OLLAMA_API_URL` | No | `http://localhost:11434` | Base address of the Ollama server, without a path. Inside a container, `localhost` is the OpenInvento container itself. |
+| `DATE_FIELD_NOTIFICATION_TIME` | No | `00:00` | Time of the daily date field notifications, `HH:MM` in UTC. See [Scheduled Notifications](../openinvento/scheduled-notifications). |
+| `LOW_STOCK_NOTIFICATION_TIME` | No | `00:00` | Time of the daily low-stock notifications, `HH:MM` in UTC. |
+| `UPDATE_CHECK_TIME` | No | `00:00` | Time of the daily update check, `HH:MM` in UTC. |
+| `GUNICORN_WORKERS` | No | `3` | Number of backend worker processes in the container. |
+| `DATABASE_PATH` | No | `<DATA_DIRECTORY>/db.sqlite3` | Path of the SQLite database. If it is outside `DATA_DIRECTORY`, mount a volume there that the container's `app` user (UID 10001) can write to, or the database is lost when the container is replaced. |
+| `CACHE_DIR` | No | `<DATA_DIRECTORY>/cache` | Directory of the file cache that the worker processes share, for example for rate limits. |
+| `DEBUG` | No | `false` | Django debug mode, for development only. Error pages then show internals, so never enable it on an instance that others can reach. |
 ---
 
 ## URL & Host Configuration (`APP_URL` & `APP_URLS`)
