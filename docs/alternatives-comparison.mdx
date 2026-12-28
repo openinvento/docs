@@ -133,7 +133,7 @@ Sources: [Homebox docs](https://homebox.software/en/), [InvenTree docs](https://
 
 ## Moving from Homebox
 
-Since v1.7.0, OpenInvento imports a Homebox collection directly. It reads the data through the Homebox API, so it needs Homebox v0.26 or later.
+Since v1.7.0, OpenInvento imports a Homebox collection directly through the Homebox API, so there is no file to export first. It needs Homebox v0.26 or later. Locations, items, custom fields, attachments and, from v1.8.0, tags come across. Manufacturer, model number, serial number and purchase date become fields. [Importing from HomeBox](./migrating/homebox-import) describes the steps, the mapping, the limits and what stays behind.
 
 Homebox import is enabled by default. Set `ENABLE_HOMEBOX_IMPORT=false` in the OpenInvento environment to disable it; this can help prevent requests to a Homebox service on a private network. See [Configuration & Environment Variables](./setup-installation/configuration) for the full setting reference.
 
@@ -143,19 +143,7 @@ Homebox import is enabled by default. Set `ENABLE_HOMEBOX_IMPORT=false` in the O
 4. **Reprint labels.** The old QR codes point at Homebox URLs. Print new labels from OpenInvento and put them over the old ones.
 5. **Invite people last.** Set up OIDC group mapping or local accounts after the data is in place, so nobody works in a half-migrated instance.
 
-What the import takes over:
-
-| Homebox | OpenInvento |
-| --- | --- |
-| Locations, nested | Areas, same nesting |
-| Items | Articles |
-| Asset ID | Identifier |
-| Quantity, description | Quantity, description |
-| Custom fields | Global fields of the same type (text, number, boolean, date) |
-| Manufacturer, purchase date | Global fields |
-| Primary photo and attachments of items | Image and attachments |
-
-What it doesn't take over: tags (OpenInvento has no tags yet), maintenance entries, model and serial number, purchase price, warranty and sold details, attachments of locations, users and collections. Keep the Homebox export as a backup until you've checked the result.
+Keep a Homebox export as a backup until you've checked the result.
 
 What needs a decision: text custom fields that mix units ("2 kg", "3 boxes") are better as number fields with the unit in the label. Maintenance schedules have no direct equivalent; a date field with a reminder covers the next due date.
 
