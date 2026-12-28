@@ -26,6 +26,7 @@ Below is the complete reference table of all environment variables supported by 
 | `ENABLE_UPDATE_CHECKER` | No | `true` | When set to `true`, OpenInvento queries the GitHub API once every 24 hours to check for new releases and alerts administrators. |
 | `ALLOW_INVENTORY_USER_INVITES` | No | `true` | When set to `true`, users can invite other registered users to access their inventories. |
 | `ENABLE_TASK_SCHEDULER` | No | `true` | When set to `true`, enables the task scheduler for background jobs. Strongly recommended for receiving in-app notifications and managing scheduled tasks. |
+| `ENABLE_HOMEBOX_IMPORT` | No | `true` | When set to `false`, disables importing data from Homebox. Useful when you want to prevent the server from making requests to a Homebox instance on a private network. |
 | `OIDC_ENABLED` | No | `false` | When set to `true`, enables login via OpenID Connect (single sign-on). See [Single Sign-On](./single-sign-on) for all `OIDC_*` options. Available from v1.5.0. |
 | `OIDC_ISSUER` | If OIDC enabled | `None` | Issuer URL of the OpenID Connect provider. Available from v1.5.0. |
 | `OIDC_CLIENT_ID` | If OIDC enabled | `None` | Client ID registered at the provider. Available from v1.5.0. |

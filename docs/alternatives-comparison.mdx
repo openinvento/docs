@@ -135,6 +135,8 @@ Sources: [Homebox docs](https://homebox.software/en/), [InvenTree docs](https://
 
 Since v1.7.0, OpenInvento imports a Homebox collection directly. It reads the data through the Homebox API, so it needs Homebox v0.26 or later.
 
+Homebox import is enabled by default. Set `ENABLE_HOMEBOX_IMPORT=false` in the OpenInvento environment to disable it; this can help prevent requests to a Homebox service on a private network. See [Configuration & Environment Variables](./setup-installation/configuration) for the full setting reference.
+
 1. **Create an API token in Homebox.**
 2. **Import.** In OpenInvento, open **Inventory Settings** → **Manage inventory data**, choose Homebox as the source and enter the Homebox URL and the token. The entries are added to the current inventory; existing entries are not changed. Importing into a new, empty inventory keeps things easy to check.
 3. **Tidy up.** Create categories and move the imported fields to them where they belong, and set minimum quantities and reminders.
