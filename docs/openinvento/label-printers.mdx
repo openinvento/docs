@@ -1,0 +1,181 @@
+---
+sidebar_position: 13
+---
+
+# Label Printers
+
+:::info
+The Server-side label printers module is available after v1.10.0
+:::
+
+With the optional **Server-side label printers** module, you print labels from any device, also from a phone. The OpenInvento server draws each label and sends it as an image to a **webhook**: an address that belongs to a Home Assistant automation or to a small script next to the printer. The receiver prints the image.
+
+The module doesn't talk to printers itself. Without a receiver, you can still [download labels](./barcodes-and-labels#tape-labels-for-label-printers) and print them with the printer's own software.
+
+---
+
+## Set up a printer
+
+1. Go to **Settings** &rarr; **Admin settings (instance)** &rarr; **Modules** and switch on **Server-side label printers**.
+2. Open **Inventory Settings** &rarr; **Label printers** and click **Add printer**.
+3. Fill in the form:
+   - **Name**: shown on the print button.
+   - **Label size in the printer**: labels for this printer always get this size.
+   - **Webhook address**: where the server sends the labels, see [Addresses](#addresses).
+   - **Secret (optional)**: signs each request, see [Check the signature](#check-the-signature).
+4. Click **Send test label**. It prints a sample code that doesn't belong to any entry.
+
+Only instance administrators can add, change, delete and test printers. A printer belongs to one inventory, and an inventory can have up to 20. Its members see the names and label sizes of the printers, but never the address or the secret. Both are stored encrypted.
+
+:::note
+OpenInvento only knows whether the receiver took the label, not whether it was printed. After the test label, check at the printer that it came out.
+:::
+
+---
+
+## Print labels
+
+1. Open **Code Management**, select one or more entries, and choose **Label for label printers (PNG)** under **Output**.
+2. If the inventory has several printers, choose one. The page switches to the label size of that printer, so the preview shows the label that comes out.
+3. Pick the layout and the other [label options](./barcodes-and-labels#tape-labels-for-label-printers), then click **Print on …**.
+
+Every member of the inventory can print, up to 200 labels at once. If one of the labels can't be drawn, nothing is sent. The labels are sent one after the other, and the first one that the receiver doesn't take stops the job. The page then shows how many were sent and why it stopped, and **Send the remaining labels** continues from there.
+
+---
+
+## Addresses
+
+| Address | |
+| :--- | :--- |
+| In a private network (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `fc00::/7`) | `http://` or `https://` |
+| Public | only `https://`, because labels can contain the names of entries |
+| `localhost` and other loopback addresses, link-local addresses (`169.254.0.0/16`, `fe80::/10`) | refused |
+
+- **Same machine:** if the receiver runs on the same machine as OpenInvento, use the machine's address in your network, for example `http://192.168.1.20:8123/…`. In a container, `localhost` would be the container itself.
+- **Redirects are not followed.** Enter the final address.
+- **Certificates are checked.** A self-signed certificate is refused.
+- **No user name or password in the address.** Protect the receiver with a secret, or with an address nobody can guess.
+
+---
+
+## What the receiver gets
+
+The server sends one `POST` request with a JSON body for each label:
+
+```json
+{
+  "version": 1,
+  "test": false,
+  "job": "a550b0dd-dd31-46fa-8de2-0a2a6f377de2",
+  "position": 1,
+  "total": 2,
+  "printer": "Workshop printer",
+  "image": "data:image/png;base64,iVBORw0KGgo...",
+  "image_width": 356,
+  "image_height": 150,
+  "dpi": 360,
+  "media": "tze-12-360",
+  "layout": "narrow",
+  "code": "N4NG-PPVW",
+  "qr_value": "HTTPS://INVENTORY.EXAMPLE.COM/I/N4NGPPVW",
+  "entry": "3ffa7c88-7a4e-4918-8f06-93e955e9932e",
+  "identifier": "9K1CJDC",
+  "name": "Office"
+}
+```
+
+| Field | Content |
+| :--- | :--- |
+| `version` | Version of this format. It only changes when a change could break a receiver. |
+| `test` | `true` for a test label. Then `entry` is `null`, and `identifier` and `name` are empty. |
+| `job`, `position`, `total` | The labels of one print job have the same `job`. `position` counts from 1 to `total`. |
+| `printer` | Name of the printer in OpenInvento. |
+| `image` | The label as a PNG image in a data URI. |
+| `image_width`, `image_height`, `dpi` | Size of the image. One pixel is one dot of the printer, so print it without scaling. |
+| `media`, `layout` | The label size and the layout. |
+| `code`, `qr_value` | The code printed on the label, and the content of the QR code. |
+| `entry`, `identifier`, `name` | UUID, identifier and name of the entry, also if the name is not on the label. |
+
+The width of the image runs along the tape, and the height across it. For a printer that expects the label the other way round, turn the image by 90°.
+
+Any `2xx` status means that the receiver took the label. The rest of the answer is ignored. The receiver has 10 seconds for each label, and a whole job has 60 seconds, so answer first if printing takes longer.
+
+---
+
+## Home Assistant
+
+An automation with a webhook trigger can receive the labels:
+
+```yaml
+triggers:
+  - trigger: webhook
+    webhook_id: "replace-this-with-a-long-random-id"
+    allowed_methods:
+      - POST
+    local_only: true
+```
+
+The webhook address for OpenInvento is then `http://<address of Home Assistant>:8123/api/webhook/<webhook_id>`. In the automation, `trigger.json` holds the fields from the table above. Pass `trigger.json.image` to the print action of your printer's integration, if that action accepts an image as a data URI.
+
+- **The webhook ID is the only protection.** Home Assistant doesn't check the signature. Choose a long random ID and keep it to yourself.
+- **Several labels:** set the automation to `mode: queued` and raise `max`, for example to `200`. Otherwise it skips labels that arrive while it still handles the one before.
+- **`200` doesn't mean printed.** Home Assistant also answers with `200` when the webhook ID is wrong or the automation fails. If no label comes out, look at the traces of the automation. Without a trace, the request didn't reach it: check the webhook ID and `local_only`.
+- **`local_only: true`** accepts requests from your local network only. Set it to `false` if OpenInvento runs somewhere else.
+
+---
+
+## Check the signature
+
+If the printer has a secret, each request has the header `X-OpenInvento-Signature`. Its value is `sha256=` and the HMAC-SHA256 of the request body as a hex string, with the secret as the key. The receiver can use it to refuse requests that don't come from your OpenInvento.
+
+This example only needs Python 3. It checks the signature and saves each label as a PNG file:
+
+```python title="label_receiver.py"
+import base64
+import hashlib
+import hmac
+import json
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+SECRET = b"replace-this-with-your-secret"
+
+
+class Receiver(BaseHTTPRequestHandler):
+    def do_POST(self):
+        body = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        expected = "sha256=" + hmac.new(SECRET, body, hashlib.sha256).hexdigest()
+        received = self.headers.get("X-OpenInvento-Signature", "")
+        if not hmac.compare_digest(expected.encode(), received.encode()):
+            self.send_error(403)
+            return
+
+        label = json.loads(body)
+        image = base64.b64decode(label["image"].split(",", 1)[1])
+        file_name = f"{label['job']}-{label['position']}.png"
+        with open(file_name, "wb") as file:
+            file.write(image)
+        # Print the file here, for example with the command line tool of your printer.
+
+        self.send_response(204)
+        self.end_headers()
+
+
+HTTPServer(("0.0.0.0", 8000), Receiver).serve_forever()
+```
+
+Start it with `python3 label_receiver.py` and enter `http://<address of this machine>:8000/` as the webhook address.
+
+---
+
+## If a label is not sent
+
+| Message | What to check |
+| :--- | :--- |
+| The server can't find the receiver under this name. | The OpenInvento server can't look up the name. Try the IP address; names ending in `.local` often don't work inside containers. |
+| The server doesn't send to this address. | The address is refused, see [Addresses](#addresses). |
+| An address outside the local network needs `https://`. | Use `https://`, or the receiver's address in your local network. |
+| The receiver can't be reached. | Is the receiver running, and does a firewall block the port? |
+| The receiver's certificate could not be verified. | The certificate has to be valid for the name in the address. |
+| The receiver answered with a redirect (HTTP …), which is never followed. | Enter the address it redirects to. |
+| The receiver answered with an error (HTTP …). | Look at the log of the receiver. |
+| The receiver didn't answer in time. | The receiver should answer before it prints. |

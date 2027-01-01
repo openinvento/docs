@@ -144,6 +144,8 @@ Label printers like the Brother P-touch series print one label at a time on tape
 
 Print the image at 100 % on tape of the chosen width, for example with the printer's own software. The image has the printer's resolution; scaling it would make the QR code harder to read.
 
+To print without downloading, set up a printer with the [Server-side label printers module](./label-printers). Then **Print on …** appears above the download.
+
 ### Tapes
 
 TZe tape in 36, 24, 18, 12 and 9 mm, for P-touch printers with a resolution of 360 dpi, like the PT-P900W. The printable part of the tape is filled completely, and the blank tape edge counts as part of the margin a scanner needs around the code. On clear tape that margin is missing, so use white or colored tape.
@@ -158,6 +160,12 @@ TZe tape in 36, 24, 18, 12 and 9 mm, for P-touch printers with a resolution of 3
 
 The lengths are for a label code link like `HTTPS://GO2X.DE/I/G65JJKSX`. A link with the identifier is a few characters longer, like `HTTPS://GO2X.DE/I/URB29/G65JJKS`; on 9 mm tape it gets level M instead of Q. Narrower tape than 9 mm is too small for a QR code with a link.
 
+### Labels with a Fixed Length
+
+**Niimbot 12 mm × 40 mm (203 dpi)** is for label printers like the Niimbot D110. These labels are die-cut, so they always have the same length, with the layout **Side by side**. Available after v1.9.1.
+
+Such a label can't grow with its text. A long identifier or name is printed smaller instead, and what still doesn't fit of a name is cut off. The preview shows how the label comes out.
+
 ### Layouts
 
 | Large code | Compact | Side by side |
@@ -169,7 +177,7 @@ Every layout contains the same [QR code](#what-a-qr-code-contains) as the PDF la
 
 ### The Entry's Name
 
-With **Print the entry's name**, the name follows the code, so you can recognize a box without scanning it. The label gets longer for it:
+With **Print the entry's name**, the name follows the code, so you can recognize a box without scanning it. On tape, the label gets longer for it:
 
 - **One or two lines:** the name is wrapped so the label stays as short as possible, `Kitchen cables` becomes `Kitchen` above `cables`.
 - **Long names** are cut off after two lines of about 60 mm and end in `…`.
@@ -178,7 +186,7 @@ With **Print the entry's name**, the name follows the code, so you can recognize
 
 ### Error Correction
 
-There is no error correction option for tape labels. Each label gets the highest level that still fits on the tape, in the order H, Q, M, L, as long as a module of the QR code stays at least 4 printer dots wide (0.28 mm). Higher levels keep the code readable when more of it is scratched or covered, and on tape they often cost no space. Level H still reads with about 30 % of the code damaged, M with about 15 %.
+There is no error correction option for tape labels. Each label gets the highest level that still fits on the tape, in the order H, Q, M, L, as long as a module of the QR code stays at least 4 printer dots wide (0.28 mm). On the Niimbot labels, the limit is 2 dots (0.25 mm). Higher levels keep the code readable when more of it is scratched or covered, and on tape they often cost no space. Level H still reads with about 30 % of the code damaged, M with about 15 %.
 
 ---
 
