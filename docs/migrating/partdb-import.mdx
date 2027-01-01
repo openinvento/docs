@@ -4,6 +4,8 @@ sidebar_position: 4
 
 # Importing from Part-DB
 
+Available from OpenInvento v1.11.0.
+
 OpenInvento imports parts from a JSON export from [Part-DB](https://docs.part-db.de/). In Part-DB, export the parts as JSON using the **Import / Export** page. In OpenInvento, open **Inventory Settings** &rarr; **Manage inventory data**, choose **Part-DB** under **Import inventory data**, and paste the JSON export into the Part-DB field.
 
 The importer accepts a JSON array of parts or an object containing a `parts`, `items`, or `rows` list. Full exports with entity lists are also accepted when the parts list is identifiable by a key containing “part”. Review the preview, which shows the source record count and category and location names. Select **Apply import** to add the records to the selected inventory. Imports add entries; they do not update existing entries.
