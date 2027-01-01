@@ -1,0 +1,19 @@
+---
+sidebar_position: 2
+---
+
+# Importing from Snipe-IT
+
+OpenInvento imports hardware from [Snipe-IT](https://snipe-it.readme.io/) through its API. Open **Inventory Settings** &rarr; **Manage inventory data** and choose **Snipe-IT** under **Import inventory data**. Enter the Snipe-IT site URL and an API token for an account that can view the assets to import. OpenInvento reads the paginated hardware list.
+
+Review the preview, which shows the source record count and category and location names. Select **Apply import** to add the records to the selected inventory. Imports add entries; they do not update existing entries.
+
+## How data is mapped
+
+- Assets become articles.
+- Snipe-IT categories become OpenInvento categories.
+- Locations become top-level areas.
+- Asset name, notes, status, tag, serial, model number, manufacturer, supplier, purchase date, warranty months, and available custom field values are carried over.
+- Status becomes a tag. Snipe-IT asset tags are stored as a custom field.
+
+Images and attachments are not copied. The importer is enabled by default. To disable it, set `ENABLE_SNIPEIT_IMPORT=false` and restart OpenInvento. See [Configuration & Environment Variables](../setup-installation/configuration).

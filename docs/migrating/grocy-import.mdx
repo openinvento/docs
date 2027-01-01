@@ -1,0 +1,18 @@
+---
+sidebar_position: 3
+---
+
+# Importing from Grocy
+
+OpenInvento imports products and stock from [Grocy](https://grocy.info/) through its API. Open **Inventory Settings** &rarr; **Manage inventory data** and choose **Grocy** under **Import inventory data**. Enter the Grocy site URL and an API key that can read products, stock, product groups, and locations. OpenInvento reads those API collections and joins stock rows to products.
+
+Review the preview, which shows the source record count and category and location names. Select **Apply import** to add the records to the selected inventory. Imports add entries; they do not update existing entries.
+
+## How data is mapped
+
+- Products with stock become articles. Their stock amounts become tracked quantities.
+- Product groups become OpenInvento categories.
+- Stock locations become top-level areas.
+- Product descriptions, barcodes, product codes, minimum stock, and quantity units are preserved as custom fields where supplied.
+
+Images and attachments are not copied. Review the preview before applying, especially when the source has multiple stock rows for one product. The importer is enabled by default. To disable it, set `ENABLE_GROCY_IMPORT=false` and restart OpenInvento. See [Configuration & Environment Variables](../setup-installation/configuration).
